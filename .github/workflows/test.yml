@@ -41,7 +41,7 @@ jobs:
       - name: Install media runtime
         shell: pwsh
         run: |
-          choco install ffmpeg -y --no-progress
+          choco install ffmpeg-full -y --no-progress
           if ($LASTEXITCODE) { throw "FFmpeg installation failed" }
           ./install.ps1
       - name: Windows graphics, voice and recovery
