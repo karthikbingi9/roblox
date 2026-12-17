@@ -54,13 +54,29 @@ def start(w,h,device):
     light=fn('Lightfv',I,I,P)
     for key,vec in [(4611,(-.45,.85,.58,0)),(4608,(.35,.35,.4,1)),(4609,(.58,.55,.49,1))]:
         light(16384,key,(F*4)(*vec))
+    mesh.cache_clear()
+    sets.clear()
     return name
 
-def pixels(w,h):
+sets = {}
+
+def static_set(place, draw):
+    """Compile immutable scenery once per GL context after warming mesh lists."""
+    if place not in sets:
+        draw(place, 0)
+        index = 200 + len(sets)
+        new(index, 4864)
+        draw(place, 0)
+        close()
+        sets[place] = index
+    else:
+        call(sets[place])
+
+def pixels(w,h,stream=False):
     read(0,0,w,h,6407,5121,buf)
     if error():
         raise RuntimeError('OpenGL frame failed')
-    return buf.raw
+    return memoryview(buf).cast("B") if stream else buf.raw
 
 @lru_cache(None)
 def mesh(radius):
