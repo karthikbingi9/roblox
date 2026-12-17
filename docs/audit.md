@@ -1,3 +1,5 @@
+> Historical audit of the original reference project. For this upgrade use [the current audit](../ARCHITECTURE.md) and [benchmarks](../BENCHMARKS.md).
+
 # Reference review
 
 Inspected the [reference tree](https://github.com/pedrambuilds/youtube-agent-skill/tree/81ff0e012a2375c3edb882eb546e4f2f8bd9b289), including the two Claude plugin manifests, ignore rules, README, MIT notice, 12 skill definitions, helper programs, templates, JSON dictionaries and six input fixtures. The target initially had only a README heading. No upstream code, text prompts, footage or datasets were incorporated. The [upstream notice](upstream-license.txt) records provenance.
