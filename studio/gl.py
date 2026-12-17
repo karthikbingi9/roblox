@@ -48,8 +48,12 @@ def start(w, h, device):
         if device == "cpu":
             os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"
     if win:
-        import sdl2dll  # noqa: F401 - register Windows DLL search paths
-    sdl = c.CDLL("SDL2.dll" if win else ctypes.util.find_library("SDL2") or "libSDL2-2.0.so.0")
+        from pathlib import Path
+
+        import sdl2dll
+
+        dll = next(Path(sdl2dll.__file__).parent.rglob("SDL2.dll"))
+    sdl = c.CDLL(str(dll) if win else ctypes.util.find_library("SDL2") or "libSDL2-2.0.so.0")
     gl = c.WinDLL("opengl32.dll") if win else c.CDLL("libGL.so.1")
 
     def fn(name, *args):
