@@ -1,5 +1,5 @@
 """Y up, actors face +Z. Dimensions in stage units."""
-from math import sin,cos,pi,atan,degrees
+from math import sin,cos,pi
 from . import gl
 from .gl import box as B, joint as J
 def P(): gl.pop()
@@ -44,7 +44,7 @@ def stage(place,t):
                 B(3*sin(i),2+sin(t+i*5),-2,.13,.2,.13,lemon,.25,t*60)
     else:
         wall={'school':0x238a83,'restaurant':0xc04a46,'bedroom':0x8874cf,'hospital':0x40bdd0,'mall':0x3669ac}.get(place,0xd58457)
-        B(0,3,-4,23,7,.3,wall)
+        B(0,4,-4,23,9,.3,wall)
         for y in (.2,1,4.6):
             B(0,y,-3.8,23,.12,.13,0xffd19b)
         for x in (-4.6,-2.6,2.6,4.6):
@@ -77,10 +77,29 @@ def stage(place,t):
             if place=='restaurant':
                 B(x,2,-2.3,1,.23,1,lemon,.95)
                 B(x,1.83,-2.3,.1,.33,.1,white)
+    if place=='restaurant':
+        for i in range(-6,7):
+            B(.62*i,4.45,-3.2,.62,.72,.7,white if i%2 else 0xf45150,.3)
+        for x in (-1.65,1.65):
+            B(x,3.97,-2.48,.046,1.6,.05,ink)
+            B(x,3.22,-2.48,.76,.39,.62,lemon,.46)
+            B(x,3.03,-2.48,.37,.22,.34,white,.72)
+    if place=='bedroom':
+        for i in range(-8,9):
+            B(.45*i,3.84+.006*i*i,-3.29,.16,.2,.12,[lemon,white,0xff7186][i%3],.76)
+    if place=='fantasy':
+        for x in (-1.9,1.9):
+            B(x,2,-5,1.45,4,1.2,0x7364ce)
+            for j in range(5): B(x,4+.24*j,-5,1.8-j*.32,.29,1.8-j*.32,0xc94e89)
+            B(x,3.27,-4.36,.48,.84,.14,lemon,.4)
+    if place=='beach':
+        for x in (-2.5,2.5):
+            for j in range(5): B(x,.29+j*.56,-2,.17,.56,.17,white if j%2 else 0xff6449)
+            B(x,2.62,-2,.94,.45,.09,lemon,rz=6*sin(t*4))
     for s in (-1,1):
         B(s*1.01,.004,0,1.23,.012,.78,0x856350 if not outside else 0x598064,.99)
 
-def actor(profile,s,t,u,active,mood,action,mouth,prop):
+def actor(profile,s,t,u,active,mood,action,mouth,prop,shape=(1,1),listen=0):
     role,voice,pitch,skin,hair,coat,style,size,energy=profile
     skin,hair,coat=[int(c,16) for c in (skin,hair,coat)]
     beat=sin(pi*u)**2
@@ -92,7 +111,7 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
     stride=2 if action=='walk' else 4
     x=1.01*s
     if travel: x+=s*.46*(1-cos(2*pi*u))
-    J(x,jump,0,ry=-s*(13+beat*(35 if action=='turn' else 4)))
+    J(x,jump,0,ry=-s*(13+beat*(19 if action=='turn' else 4)))
     gl.scale(size,size,size)
     if sit: B(0,.29,-.28,.96,.56,.75,0x7f4e36,.18)
     for k in (-1,1):
@@ -104,7 +123,8 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
         B(0,-.85+lift+sit,.06+dz+sit,.46,.22,.65,coat,.28)
         B(0,-.924+lift+sit,.06+dz+sit,.47,.082,.67,white,.2)
         P()
-    J(0,.94-sit,0,rx=4*wave if active else 1,rz=energy*(2*wave+s*beat*5))
+    emphasis=mouth*beat if active else listen
+    J(0,.94-sit,0,rx=3*wave+4*emphasis,rz=energy*(1.6*wave+s*beat*3)+s*listen*4)
     B(0,.5,0,.99,1.09,.63,coat,.26)
     B(0,.1,0,1.015,.12,.655,ink,.2)
     B(0,.95,-.16,1.12,.36,.74,coat,.48)
@@ -112,12 +132,13 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
         B(.145*k,.78,.33,.032,.31,.04,white,rz=7*k)
         B(.135*k,.36,.32,.32,.13,.045,lemon,rz=30*k)
         for j in range(3): B(.29*k+j*.05,.19,.339,.019,.05,.02,white)
-        gest=active and (k==-s or shock)
-        swing=beat*(76 if action=='wave' or shock else 42)+wave*10 if gest else 3*wave
-        J(.59*k,.86,0,-12-swing,0,k*(10+swing*.13))
+        gest=active and (k==-s or shock or action=='shrug')
+        swing=beat*(70 if action in ('wave','point') or shock else 35)+wave*8+emphasis*11 if gest else 3*wave
+        spread=32*beat if action=='shrug' else 0
+        J(.59*k,.86,0,-12-swing,0,k*(9+spread+swing*.1))
         B(0,-.31,0,.4,.78,.51,coat,.24)
         B(0,-.59,0,.426,.09,.535,white,.19)
-        J(0,-.67,0,-12-18*beat)
+        J(0,-.67,0,-12-(50 if spread else 18)*beat)
         B(0,-.116,0,.37,.37,.4,skin,.32)
         if k==s and prop:
             B(0,-.18,.29,.42,.53,.17,ink,.24)
@@ -125,7 +146,7 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
             B(0,-.15,.43,.22,.1,.04,coat)
         P()
         P()
-    J(0,1.06+.025*sin(t*4),0,(-10 if shock else 4)*beat+wave*(5 if active else 2),s*(14 if active else -4),s*beat*(13 if mood=='doubt' else -4))
+    J(0,1.06+.025*sin(t*4),0,(-10 if shock else 4)*beat+wave*(4 if active else 2)-listen*9,s*(12 if active else -6)+s*6*listen,s*beat*(13 if mood=='doubt' else -4))
     B(0,.55,0,1.29,1.14,1.09,skin,.31)
     B(0,1,-.12,1.43,.55,1.18,hair,.38)
     for k in (-1,1):
@@ -137,16 +158,29 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
     if style==2:
         B(0,1.32,0,1.52,.43,1.39,coat,.48)
         B(0,1.17,.67,1.54,.13,.74,lemon,.37)
-    blink=.1 if (t+s*.7)%3.23<.105 else 1
+    if style==1:
+        B(0,.57,.596,.13,.041,.042,ink)
+        for k in (-1,1):
+            for d in (-1,1):
+                B(k*.263,.575+d*.17,.609,.425,.038,.045,ink,.24)
+                B(k*.263+d*.2,.575,.609,.038,.345,.045,ink,.24)
+    blink=max(.08,min(1,abs((t+s*.7)%(3.1+style*.23)-.12)*12))
+    gaze=s*(.012 if active else .038)+.012*sin(t*2.3)
+
     for k in (-1,1):
         x=k*.263
         B(x,.55,.546,.24 if shock else .17,(.32 if shock else .25)*blink,.058,white,.72)
-        B(x-s*.024,.54,.576,.137,.218*blink,.052,ink,.68)
-        if blink==1: B(x-s*.024-.026,.594,.606,.05,.05,.018,white,.86)
+        B(x-gaze,.54,.576,.137,.218*blink,.052,ink,.68)
+        if blink==1: B(x-gaze-.026,.594,.606,.05,.05,.018,white,.86)
         B(x,.765+shock*.06+(.08*k if mood=='doubt' else 0),.55,.25,.058,.059,hair,.39,k*(22 if mood=='angry' else -12))
         B(k*.41,.358,.551,.15,.043,.026,0xef7867,.58)
     m=mouth if active else 0
-    B(0,.26,.556,.16 if shock else .285,.044+.22*m+.055*shock,.057,ink,.62,6*s if mood=='doubt' else 0)
+    width,opening=shape if active else (1.,1.)
+    m=min(1,m*opening)
+    B(0,.26,.556,(.2 if shock else .285)*width,.042+.22*m+.035*shock,.057,ink,.62,6*s if mood=='doubt' else 0)
+    if mood=='happy' and m<.28:
+        for k in (-1,1): B(.128*k*width,.282,.566,.081,.04,.05,ink,.38,k*36)
+    if m>.52: B(0,.257+.082*m,.591,.174*width,.036,.024,white,.32)
     if m>.29: B(0,.26-.073*m,.59,.115,.069*m,.02,0xff6781,.55)
     P()
     P()
@@ -157,25 +191,29 @@ def frame(board,cast,place,t,w,h):
     u=max(0,min(1,(t-line['start'])/(line['end']-line['start'])))
     s=line['side']
     shot=line['shot']
-    reaction=u>.81 and shot=='reaction'
+    stop=line.get('stop',line['end']-.18)
+    reaction=t>=stop and shot=='reaction' and line['end']-stop>=.32
+    ease=u*u*(3-2*u)
     target=-s if reaction else s
     wide=shot=='wide'
-    cam=0 if wide else target*(.92 if shot in ('close','reaction','zoom') else .62)
-    distance=(8.35 if wide else 3.56 if shot in ('close','reaction','zoom') else 4.62)
+    cam=0 if wide else target*(1.07 if shot in ('close','reaction','zoom') else .87)
+    distance=(8.55 if wide else 4.32 if shot in ('close','reaction','zoom') else 4.98)
     distance*=max(1,.56*h/w)
-    distance-=u*(.39 if shot=='zoom' else .16)
+    distance-=(1-(1-min(1,u*2))**3)*.34 if shot=='zoom' else ease*.18
     if w>h: distance+=.72
     gl.clear(16640)
     gl.identity()
     gl.move(.045*sin(t*73)*max(0,1-u*6) if shot=='zoom' else 0,0,-distance)
     gl.rotate(4,1,0,0)
-    gl.rotate((-27*s if shot=='shoulder' else 4*sin(t*1.3)),0,1,0)
-    gl.move(-cam,-(1.75 if wide else 2.32),0)
+    gl.rotate((-18*s if shot=='shoulder' else 4*sin(t*1.3)),0,1,0)
+    gl.move(-cam,-(1.9 if wide else 2.52),0)
     stage(place,t)
-    idx=int((t-line['start'])*50)
+    idx=int((t-line['start'])*50) if line['start']<=t<stop else -1
     amp=line['mouth']
     for k in [-1,1]:
         active=s==k
         actor(cast[(k+1)//2],k,t,u,active,line['emotion'] if active else ('shock' if reaction else 'doubt'),
-              line['action'] if active else 'idle',amp[idx] if 0<=idx<len(amp) else 0,k==-1)
+              line['action'] if active else 'idle',amp[idx] if 0<=idx<len(amp) else 0, k==-1 and any('phone' in l.get('text','').lower() for l in board),
+              line['visemes'][idx] if 'visemes' in line and 0<=idx<len(amp) else (1,1),
+              0 if active else max(0,1-abs(t-stop-.12)/.34))
     return gl.pixels(w,h)

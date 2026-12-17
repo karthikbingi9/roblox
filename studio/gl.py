@@ -16,6 +16,7 @@ def bind(lib, name, result, *args):
 
 def start(w,h,device):
     global move,rotate,push,pop,scale,call,begin,end,vertex,color,normal,new,close,read,clear,identity,shade,buf,window,context,sdl,gl,error
+    mesh.cache_clear()
     if not win:
         os.environ.setdefault('SDL_VIDEODRIVER','offscreen')
         if device=='cpu':
