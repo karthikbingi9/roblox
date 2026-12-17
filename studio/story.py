@@ -14,6 +14,8 @@ def write(path,obj):
     tmp.replace(path)
 
 def check(story,history=()):
+    if not isinstance(story,dict) or set(story)!={'title','cast','place','lines'} or not isinstance(story['cast'],list) or not isinstance(story['title'],str) or not all(isinstance(c,str) for c in story['cast']):
+        raise ValueError('expected title, place, cast and lines')
     cast=read('config/cast.json')
     if story['place'] not in places or len(story['cast'])!=2 or len(set(story['cast']))!=2 or not all(k in cast for k in story['cast']):
         raise ValueError('unknown location or cast')
@@ -21,17 +23,30 @@ def check(story,history=()):
     if not isinstance(lines,list) or not 10<=len(lines)<=16 or not 1<=len(story['title'])<=80:
         raise ValueError('need a title and 10 to 16 alternating lines')
     for line in [story['title'],*lines]:
-        if not re.fullmatch(r"[A-Za-z0-9 ,.!?'-]{1,105}",line) or not 1<=len(line.split())<=17 or max(map(len,line.split()))>17:
+        if not isinstance(line,str) or not re.search("[A-Za-z]",line) or not re.fullmatch(r"[A-Za-z0-9 ,.!?'-]{1,105}",line) or not 1<=len(line.split())<=17 or max(map(len,line.split()))>17:
             raise ValueError('use short English lines without markup')
     if len(lines[0].split())>5 or len(set(lines))!=len(lines) or not 65<=len(' '.join(lines).split())<=125:
         raise ValueError('need a brief hook and 65-125 words without repeated lines')
     for old in history:
         if old['title'].lower()==story['title'].lower() or similarity(old['lines'][-1],lines[-1])>.8 or similarity(' '.join(old['lines']),' '.join(lines))>.68:
             raise ValueError('repeated story or punchline')
-    return [cast[k] for k in story['cast']]
+        if similarity(old['lines'][0],lines[0])==1 or overlap(old,story)>.62:
+            raise ValueError('recycled hook or dialogue')
+    profiles=[cast[k] for k in story['cast']]
+    for role,voice,pitch,*colors,style,size,energy in profiles:
+        if voice not in ('slt','rms','awb') or not .75<=pitch<=1.35 or not .9<=size<=1.1 or not .35<=energy<=1.5 or style not in range(4) or len(colors)!=3 or not all(re.fullmatch('[0-9a-fA-F]{6}',x) for x in colors):
+            raise ValueError('invalid actor profile')
+    return profiles
+
+def overlap(a,b):
+    def phrases(s):
+        words=re.findall('[a-z0-9]+',' '.join(s['lines']).lower())
+        return set(zip(words,words[1:],words[2:]))
+    x,y=phrases(a),phrases(b)
+    return len(x&y)/max(1,min(len(x),len(y)))
 
 def similarity(a,b):
-    return SequenceMatcher(None,a.lower().split(),b.lower().split(),autojunk=False).ratio()
+    return SequenceMatcher(None,re.findall('[a-z0-9]+',a.lower()),re.findall('[a-z0-9]+',b.lower()),autojunk=False).ratio()
 
 def plan(cfg,history,idea=None):
     if not cfg['model']:
@@ -51,15 +66,18 @@ def plan(cfg,history,idea=None):
         body=json.dumps(dict(model=cfg['model'],prompt=prompt,stream=False,format='json',
             options={'temperature':.87,'seed':random.randrange(10000000),'num_predict':650})).encode()
         with urllib.request.urlopen('http://127.0.0.1:11434/api/generate',body,timeout=150) as r:
-            response=json.load(r)['response']
+            response=json.loads(r.read(65536))['response']
         try:
             s=json.loads(response)
-            check(s,history)
+            check(s,history+[x[1] for x in options])
         except (ValueError,KeyError,TypeError) as e:
-            prompt+='\nCorrect this validation error: '+str(e)
+            prompt+='\nReturn a distinct valid episode with the required fields.'
             continue
         rank=10-abs(len(' '.join(s['lines']).split())-88)/10-len(s['lines'][0].split())
         rank+=min(3,sum('?' in x for x in s['lines']))-sum(c in str(recent[-2:]) for c in s['cast'])
+        rank-=sum(s['place']==old['place'] for old in history[-4:])
+        rank+=min(2,len(set(s['lines'][0].lower().split()) & set(s['lines'][-1].lower().split())))
+        rank-=max(0,len(s['lines'][-1].split())-9)*.3
         options.append((rank,s))
     if not options: raise ValueError('model returned no valid script')
     return max(options,key=lambda pair:pair[0])[1]

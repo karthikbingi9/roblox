@@ -1,41 +1,180 @@
 [
-{"title":"Principal for Nine Minutes","place":"school","cast":["Kit","Bo"],"lines":[
-"I just fired math!",
-"How did you even become the principal?",
-"I found this badge in the lost and found.",
-"That says principal for a day.",
-"Exactly. First rule, lunch lasts six hours.",
-"Second rule, everybody gets a puppy!",
-"Done. Why is my phone buzzing?",
-"The cafeteria needs nine hundred sandwiches.",
-"Okay. Who usually pays for all that?",
-"The principal. Also, the puppies are here.",
-"Where do I put this badge back?",
-"Too late. You owe the dogs a math lesson."]},
-{"title":"The Ocean Wants a Refund","place":"beach","cast":["Dex","Pip"],"lines":[
-"The ocean just called!",
-"What does an entire ocean want?",
-"A refund. I sold it a waterproof phone.",
-"Did you actually check if it works underwater?",
-"Of course. I called it from my bathtub.",
-"Then why does it want its money back?",
-"It keeps getting calls from a guy named Ray.",
-"That's a fish. Just block his number.",
-"I tried. Now there are forty missed calls.",
-"Forty? Who else has that number?",
-"Hang on. It's another message from Ray.",
-"Read it. Oh no. He started a school."]},
-{"title":"My Shadow Has a Job","place":"fantasy","cast":["Remy","Lux"],"lines":[
-"My shadow quit!",
-"Wait. Who's that standing behind you?",
-"That's a temporary shadow. He charges by the hour.",
-"What happened to the one you grew up with?",
-"He wanted weekends off. I said no.",
-"You made him follow you everywhere for free?",
-"I gave him a raise last summer!",
-"You stood on a chair. That doesn't count.",
-"Fine. I'll call him and say I'm sorry.",
-"He's busy. He got a job at the castle.",
-"What does a shadow do in a castle?",
-"He's a knight. He works the dark shift."]}
+  {
+    "title": "Principal for Nine Minutes",
+    "place": "school",
+    "cast": [
+      "Kit",
+      "Bo"
+    ],
+    "lines": [
+      "I just fired math!",
+      "How did you even become the principal?",
+      "I found this badge in the lost and found.",
+      "That says principal for a day.",
+      "Exactly. First rule, lunch lasts six hours.",
+      "Second rule, everybody gets a puppy!",
+      "Done. Why is my phone buzzing?",
+      "The cafeteria needs nine hundred sandwiches.",
+      "Okay. Who usually pays for all that?",
+      "The principal. Also, the puppies are here.",
+      "Where do I put this badge back?",
+      "Too late. You owe the dogs a math lesson."
+    ]
+  },
+  {
+    "title": "The Ocean Wants a Refund",
+    "place": "beach",
+    "cast": [
+      "Dex",
+      "Pip"
+    ],
+    "lines": [
+      "The ocean just called!",
+      "What does an entire ocean want?",
+      "A refund. I sold it a waterproof phone.",
+      "Did you actually check if it works underwater?",
+      "Of course. I called it from my bathtub.",
+      "Then why does it want its money back?",
+      "It keeps getting calls from a guy named Ray.",
+      "That's a fish. Just block his number.",
+      "I tried. Now there are forty missed calls.",
+      "Forty? Who else has that number?",
+      "Hang on. It's another message from Ray.",
+      "Read it. Oh no. He started a school."
+    ]
+  },
+  {
+    "title": "My Shadow Has a Job",
+    "place": "fantasy",
+    "cast": [
+      "Remy",
+      "Lux"
+    ],
+    "lines": [
+      "My shadow quit!",
+      "Wait. Who's that standing behind you?",
+      "That's a temporary shadow. He charges by the hour.",
+      "What happened to the one you grew up with?",
+      "He wanted weekends off. I said no.",
+      "You made him follow you everywhere for free?",
+      "I gave him a raise last summer!",
+      "You stood on a chair. That doesn't count.",
+      "Fine. I'll call him and say I'm sorry.",
+      "He's busy. He got a job at the castle.",
+      "What does a shadow do in a castle?",
+      "He's a knight. He works the dark shift."
+    ]
+  },
+  {
+    "title": "Table for Yesterday",
+    "place": "restaurant",
+    "cast": [
+      "Gus",
+      "Kit"
+    ],
+    "lines": [
+      "You ate tomorrow!",
+      "I ordered the special. You said it was fresh.",
+      "It was. We haven't even made it yet.",
+      "Then why am I still hungry?",
+      "Your stomach gets the sandwich tomorrow at noon.",
+      "Fine. Can I at least have yesterday's soup?",
+      "You already did. You sent it back.",
+      "That doesn't sound like me.",
+      "You said it tasted like dish soap.",
+      "Wait, how much did I tip you?",
+      "Nothing. So I went back to yesterday.",
+      "And?",
+      "I changed the soup."
+    ]
+  },
+  {
+    "title": "The Emergency Contact",
+    "place": "school",
+    "cast": [
+      "Pip",
+      "Vale"
+    ],
+    "lines": [
+      "I listed my dog.",
+      "As your emergency contact? We called him twice.",
+      "Did you say his name first?",
+      "I said somebody had broken the science room window.",
+      "And what did he say?",
+      "Nothing. Then I heard a door open.",
+      "He's very good with doors.",
+      "He came straight here with a tennis ball.",
+      "See? He knows what happened.",
+      "He led me to the broken window.",
+      "Oh no. Did he show you where I was hiding?",
+      "No. He made me throw it again."
+    ]
+  },
+  {
+    "title": "The Spare Wish",
+    "place": "fantasy",
+    "cast": [
+      "Lux",
+      "Bo"
+    ],
+    "lines": [
+      "One wish left!",
+      "I wish for a little more time.",
+      "Done. You get an extra minute every morning.",
+      "Just one? Where does it come from?",
+      "I take it from somebody who's asleep.",
+      "That seems a little unfair.",
+      "Relax. I found a guy who sleeps till noon.",
+      "Wait. I sleep till noon.",
+      "You used to. Check your alarm.",
+      "Why is it set for six in the morning?",
+      "You've made this wish three hundred and sixty times.",
+      "Why don't I remember?",
+      "You keep hitting snooze."
+    ]
+  },
+  {
+    "title": "Five More Minutes",
+    "place": "bedroom",
+    "cast": [
+      "Min",
+      "Dex"
+    ],
+    "lines": [
+      "Your bed called.",
+      "Tell it I'm sick. I'm staying home.",
+      "It filed a missing person report.",
+      "I was literally in it all night!",
+      "It says you got up at midnight.",
+      "For water. I got thirsty.",
+      "And at one? And two? And three?",
+      "I kept forgetting to bring the glass back.",
+      "Then explain the crumbs on your pillow.",
+      "Okay, fine. Who told you about the cookies?",
+      "Nobody. I said crumbs.",
+      "I need to talk to my pillow."
+    ]
+  },
+  {
+    "title": "The Lifeguard Test",
+    "place": "beach",
+    "cast": [
+      "Remy",
+      "Lin"
+    ],
+    "lines": [
+      "I saved everyone!",
+      "The beach is empty. Where did everybody go?",
+      "Home. I saw a fin and blew my whistle.",
+      "That's the third time this morning.",
+      "Safety first. I even put up a warning sign.",
+      "What exactly did this fin look like?",
+      "Little. Blue. Kind of floppy.",
+      "Did it disappear when you turned around?",
+      "Yes! It kept sneaking up behind me.",
+      "Do me a favor. Take off your flippers.",
+      "Hey, it's gone! How did you know?",
+      "Yesterday you rescued your own feet."
+    ]
+  }
 ]
