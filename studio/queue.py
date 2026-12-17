@@ -7,6 +7,7 @@ import sqlite3
 import time
 import uuid
 from contextlib import contextmanager
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .story import check, plan, read
@@ -30,8 +31,11 @@ def worker(root, name="worker"):
         yield
 
 
-def connect(root):
+def connect(root: Path) -> sqlite3.Connection:
     db = sqlite3.connect(root / "studio.sqlite", timeout=15)
+    if db.execute("PRAGMA user_version").fetchone()[0] > 2:
+        db.close()
+        raise ValueError("newer queue version")
     if db.execute("PRAGMA quick_check").fetchone() != ("ok",):
         raise ValueError("database integrity failure")
     db.executescript("""
@@ -44,7 +48,7 @@ def connect(root):
     return db
 
 
-def allowance(db, cfg, now):
+def allowance(db: sqlite3.Connection, cfg: dict, now: float) -> tuple[int, float]:
     local = dt.datetime.fromtimestamp(now, ZoneInfo(cfg["timezone"]))
     today = local.replace(hour=0, minute=0, second=0, microsecond=0)
     tomorrow = today + dt.timedelta(days=1)
@@ -113,7 +117,7 @@ def reserve(db, args, cfg):
     return uid, s, cfg, 0
 
 
-def status(db):
+def status(db: sqlite3.Connection) -> list[dict]:
     return [
         dict(job=j, state=s, attempts=a, error=e, metrics=json.loads(m) if m else None)
         for j, s, a, e, m in db.execute(
@@ -122,7 +126,7 @@ def status(db):
     ]
 
 
-def delay(db, cfg):
+def delay(db: sqlite3.Connection, cfg: dict) -> float:
     if db.execute("SELECT 1 FROM jobs WHERE state='pending'").fetchone():
         return 0
     now = time.time()

@@ -2,6 +2,7 @@
 
 import json
 import subprocess as sp
+from pathlib import Path
 
 import numpy as np
 
@@ -22,7 +23,7 @@ WEIGHTS = {
 }
 
 
-def review(folder, sha, minimum):
+def review(folder: Path, sha: str, minimum: int) -> tuple[int | None, bool]:
     metadata = digest(folder / "metadata.json")
     path = folder / "review.json"
     if not path.exists():
@@ -37,11 +38,19 @@ def review(folder, sha, minimum):
         )
         return None, False
     record = read(path)
-    if record.get("sha256") != sha or record.get("metadataSha256") != metadata:
+    if (
+        not isinstance(record, dict)
+        or record.get("sha256") != sha
+        or record.get("metadataSha256") != metadata
+    ):
         return None, False
     scores = record.get("scores", {})
-    if set(scores) != set(WEIGHTS) or not all(
-        type(scores[k]) is int and 0 <= scores[k] <= limit for k, limit in WEIGHTS.items()
+    if (
+        not isinstance(scores, dict)
+        or set(scores) != set(WEIGHTS)
+        or not all(
+            type(scores[k]) is int and 0 <= scores[k] <= limit for k, limit in WEIGHTS.items()
+        )
     ):
         return None, False
     return sum(scores.values()), record.get("assetsApproved") is True and sum(
@@ -49,7 +58,7 @@ def review(folder, sha, minimum):
     ) >= max(90, minimum)
 
 
-def inspect(folder, minimum=90, filename="draft.mp4"):
+def inspect(folder: Path, minimum: int = 90, filename: str = "draft.mp4") -> dict:
     path = folder / filename
     job = read(folder / "board.json")
     story = read(folder / "story.json")

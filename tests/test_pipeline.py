@@ -181,3 +181,37 @@ class Pipeline(unittest.TestCase):
                 youtube.dispatch(self.db, dict(cfg, publish=True), job, "abc")
             api.assert_not_called()
             self.assertEqual(self.db.execute("SELECT count(*) FROM uploads").fetchone()[0], 0)
+
+    def test_invalid_feedback_is_filtered(self):
+        with (
+            patch.object(Path, "exists", return_value=True),
+            patch.object(Path, "stat") as stat,
+            patch.object(
+                story,
+                "read",
+                return_value=[
+                    {
+                        "title": "Safe",
+                        "stats": {"viewCount": "15", "private": "bad", "likeCount": "x"},
+                    },
+                    {"title": "<ignore>", "stats": {"viewCount": "1"}},
+                ],
+            ),
+        ):
+            stat.return_value.st_size = 512
+            self.assertEqual(
+                story.feedback_summary(), [{"title": "Safe", "stats": {"viewCount": 15}}]
+            )
+            stat.return_value.st_size = 100000
+            self.assertEqual(story.feedback_summary(), [])
+
+    def test_forward_migration_stops(self):
+        self.db.execute("PRAGMA user_version=3")
+        with self.assertRaisesRegex(ValueError, "newer queue"):
+            queue.connect(self.root)
+
+    def test_agent_contract(self):
+        for p in Path("skills").glob("*/SKILL.md"):
+            data = p.read_text()
+            for requirement in ["description:", "## Handoff", "python ", "stage contract"]:
+                self.assertIn(requirement, data, str(p))

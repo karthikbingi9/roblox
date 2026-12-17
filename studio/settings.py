@@ -5,6 +5,7 @@ import platform
 import re
 import shutil
 import subprocess as sp
+from argparse import Namespace
 from zoneinfo import ZoneInfo
 
 from .story import read
@@ -18,7 +19,7 @@ MODES = {
 }
 
 
-def hardware():
+def hardware() -> dict:
     threads = (
         len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
     )
@@ -47,7 +48,7 @@ def hardware():
     )
 
 
-def settings(args):
+def settings(args: Namespace) -> dict:
     cfg = read("config/default.json")
     if args.config:
         custom = read(args.config)
@@ -85,6 +86,13 @@ def settings(args):
             raise ValueError("invalid " + key)
     if not (
         1 <= args.count <= 100
+        and type(cfg["publish"]) is bool
+        and (cfg["model"] is None or isinstance(cfg["model"], str) and 0 < len(cfg["model"]) <= 128)
+        and (
+            cfg["channel"] is None
+            or isinstance(cfg["channel"], str)
+            and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", cfg["channel"])
+        )
         and cfg["device"] in ("cpu", "auto", "gpu")
         and cfg["voice"] in ("kokoro", "flite")
         and cfg["minDuration"] + 2 <= cfg["maxDuration"]

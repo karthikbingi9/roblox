@@ -3,6 +3,7 @@
 import datetime as dt
 import os
 from pathlib import Path
+from sqlite3 import Connection
 from zoneinfo import ZoneInfo
 
 from .quality import inspect
@@ -10,7 +11,7 @@ from .render import digest
 from .story import read, write
 
 
-def slot(cfg, used, now):
+def slot(cfg: dict, used: set[str], now: dt.datetime) -> str:
     tz = ZoneInfo(cfg["timezone"])
     for i in range(366):
         day = now.astimezone(tz).date() + dt.timedelta(days=i)
@@ -39,7 +40,7 @@ def service(cfg):
     return client
 
 
-def next_slot(db, cfg, job, sha, now):
+def next_slot(db: Connection, cfg: dict, job: str, sha: str, now: dt.datetime) -> str:
     if db.execute("SELECT 1 FROM uploads WHERE job=? OR hash=?", (job, sha)).fetchone():
         raise ValueError("already reserved")
     used = {row[0] for row in db.execute("SELECT slot FROM uploads")}

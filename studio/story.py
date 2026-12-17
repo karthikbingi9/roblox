@@ -6,22 +6,30 @@ import re
 import urllib.request
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import Any, TypedDict
 
 from .scene import places
 
 
-def read(path):
+class Script(TypedDict):
+    title: str
+    cast: list[str]
+    place: str
+    lines: list[str]
+
+
+def read(path: str | Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf8"))
 
 
-def write(path, obj):
+def write(path: str | Path, obj: Any) -> None:
     path = Path(path)
     tmp = path.with_suffix(".part")
     tmp.write_text(json.dumps(obj, indent=2), encoding="utf8")
     tmp.replace(path)
 
 
-def check(story, history=()):
+def check(story: Script, history: list[Script] | tuple[Script, ...] = ()) -> list[list]:
     if (
         not isinstance(story, dict)
         or set(story) != {"title", "cast", "place", "lines"}
@@ -94,13 +102,38 @@ def overlap(a, b):
     return len(x & y) / max(1, min(len(x), len(y)))
 
 
-def similarity(a, b):
+def similarity(a: str, b: str) -> float:
     return SequenceMatcher(
         None, re.findall("[a-z0-9]+", a.lower()), re.findall("[a-z0-9]+", b.lower()), autojunk=False
     ).ratio()
 
 
-def plan(cfg, history, idea=None):
+def feedback_summary() -> list[dict]:
+    path = Path("output/feedback.json")
+    if not path.exists() or path.stat().st_size > 65536:
+        return []
+    rows = read(path)
+    if not isinstance(rows, list):
+        return []
+    result = []
+    for row in rows[:20]:
+        if not isinstance(row, dict) or not isinstance(row.get("stats"), dict):
+            continue
+        title = row.get("title")
+        if not isinstance(title, str) or not re.fullmatch(r"[A-Za-z0-9 ,.!?'-]{1,80}", title):
+            continue
+        counts = {
+            k: int(v)
+            for k, v in row["stats"].items()
+            if k in ("viewCount", "likeCount", "commentCount")
+            and re.fullmatch(r"[0-9]{1,18}", str(v))
+        }
+        if counts:
+            result.append(dict(title=title, stats=counts))
+    return result
+
+
+def plan(cfg: dict, history: list[Script], idea: str | None = None) -> Script:
     if not cfg["model"]:
         for s in read("examples/stories.json"):
             if idea and not (
@@ -121,7 +154,7 @@ def plan(cfg, history, idea=None):
             avoid=recent,
             places=places,
             actors={k: v[0] for k, v in read("config/cast.json").items()},
-            feedback=read("output/feedback.json") if Path("output/feedback.json").exists() else {},
+            feedback=feedback_summary(),
         )
     )
     options = []
