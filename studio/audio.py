@@ -62,7 +62,7 @@ def tone(track,t,f,length,gain,bend=0):
     x=np.arange(len(out))/RATE
     out+=gain*np.sin(2*np.pi*(f*x+bend*x*x))*np.exp(-4*x/length)*np.minimum(1,x*120)
 
-def produce(folder,story,cast,w,h,fps):
+def produce(folder,story,cast,w,h,fps,workers=3):
     lines=story['lines']
     def synthesize(pair):
         i,text=pair
@@ -75,7 +75,7 @@ def produce(folder,story,cast,w,h,fps):
         mood=('dry' if i==len(lines)-1 else 'shock' if '!' in text else 'doubt' if '?' in text else 'angry' if i%5==1 else 'happy')
         moods.append(mood)
     cores=len(os.sched_getaffinity(0)) if hasattr(os,"sched_getaffinity") else os.cpu_count() or 1
-    with ThreadPoolExecutor(max_workers=min(3,cores)) as pool:
+    with ThreadPoolExecutor(max_workers=min(workers,cores)) as pool:
         voices=list(pool.map(synthesize,enumerate(lines)))
     for i,(text,mood,speech) in enumerate(zip(lines,moods,voices)):
         shot=['wide','medium','close','shoulder','reaction','medium','zoom'][i%7]
