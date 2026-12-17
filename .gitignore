@@ -11,3 +11,4 @@ output/
 .agents/
 .claude/
 .gemini/
+local.json
