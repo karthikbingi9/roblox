@@ -1,43 +1,70 @@
-# Blockstage • roblox
+# Blockstage
 
-An offline-first studio for animated two-person comedy. Python directs articulated 3D block characters, generates voices and music, and assembles a captioned MP4. The models and stages are procedural. No Roblox account, assets or game client required.
+Blockstage creates short English comedies with two articulated 3D characters. Give it a script, choose from eight supplied examples, or connect a local text model. It generates dialogue, cameras, facial motion, music, word highlights, a caption file and a checked MP4. The characters and sets use original procedural geometry. No game account or client is needed.
 
-| Principal for Nine Minutes | The Ocean Wants a Refund | My Shadow Has a Job |
-|---|---|---|
-| ![School](examples/Principal/frame.jpg) | ![Beach](examples/Ocean/frame.jpg) | ![Fantasy](examples/Shadow/frame.jpg) |
-| 33.23 s • [report](examples/Principal/quality.json) | 31.83 s • [report](examples/Ocean/quality.json) | 31.13 s • [report](examples/Shadow/quality.json) |
+**Release status** • Single-host Linux review build. The [five episode review](QUALITY_REPORT.md) covers the quality limits. Publishing is off. Keep a human review step.
 
-These are frames from actual CPU renders. Each example folder has the shot list, captions, metadata and QA summary. Regenerate the movies locally with the commands below. Encoded bytes can vary across systems.
+## Install and render
 
-## First run on Ubuntu 24.04
-
-Use Python 3.11–3.14. The installer uses apt and creates a virtual environment. Run from the checkout root.
+Use a fresh checkout on Ubuntu 24.04 with Python 3.12, Git, apt access and a working OpenGL or Mesa driver. The neural option downloads approximately 354 MB of model data and installs Python packages. Read the [voice notes](docs/assets.md) first.
 
 ```bash
-git clone https://github.com/karthikbingi9/roblox.git
+git clone --branch improve/blockstage-production https://github.com/karthikbingi9/roblox.git
 cd roblox
-bash install.sh
+bash install.sh --voice
 source .venv/bin/activate
-python run.py --dry-run
-python run.py --generate --count 3
+python run.py --doctor --voice kokoro
+python run.py --generate --voice kokoro
+python run.py --status
 ```
 
-Open `output/<job>/final.mp4`. A successful run prints the path. The default is 1080 × 1920 at 30 fps, H.264/AAC. Use `--landscape` for 1920 × 1080. Pick `--preview` for a smaller 360 × 640 test. History includes previews, so use a separate checkout for disposable trials.
+Open the logged `output/JOB/final.mp4`. The default format is portrait H.264/AAC, 1080 × 1920, 30 fps and 30–60 seconds. For the lighter Flite setup, run `bash install.sh` and omit the voice flag. Use `--skip-system` on a provisioned machine. The installer supports Python 3.11–3.14 for core dependencies and 3.11–3.13 for Kokoro. Linux 3.12 was exercised. Windows setup is experimental.
 
-## Make a new story
+## Choose a workflow
 
-The base install includes three original scripts. It stops when they are exhausted. For custom work, save one object like those in [stories.json](examples/stories.json) as episode.json and run `python run.py --script episode.json`. An agent can write this file using [the brief](config/prompt.txt).
-
-For ongoing idea generation, run Ollama locally with an installed, licensed instruction model. Create local.json containing `{"model":"YOUR_INSTALLED_MODEL_TAG"}` and use its exact tag. The model must support JSON output. No hosted model key is needed.
+Run each example independently from the project root. Replace JOB with a logged identifier.
 
 ```bash
-python run.py --config local.json --idea "A student accidentally becomes the principal"
-python run.py --config local.json --batch --count 10
-python run.py --config local.json --automation
+python run.py --dry-run --count 3
+python run.py --idea "Table for Yesterday" --voice kokoro
+python run.py --script episode.json --voice kokoro
+python run.py --generate --count 3 --voice kokoro
+python run.py --generate --preview
+python run.py --generate --mode high-quality --landscape
+python run.py --benchmark --device cpu
+python run.py --inspect JOB
+python run.py --backup
+python run.py --resume
+python run.py --repair JOB
 ```
 
-## Scope
+Generation reserves stories in the local database, including previews. Use a separate checkout for disposable trials. Dry runs plan against an empty history and do not reserve a job. A benchmark uses the first script in a temporary directory. See [performance](BENCHMARKS.md) for the comparison method.
 
-This is a working prototype. The two actors share a fixed stage, gesture library and edit grammar. Expect synthetic speech, some clipping and occasional foot sliding. Mouth motion follows energy. Captions use estimated phrase timing. Review every master before release. The 85-point threshold is a technical screening rule. It cannot establish originality or entertainment value. Uploads require separate setup and approval.
+| Mode | Portrait dimensions | fps | x264 preset | CRF |
+|---|---|---:|---|---:|
+| preview | 360 × 640 | 15 | ultrafast | 21 |
+| fast | 720 × 1280 | 30 | superfast | 19 |
+| balanced | 1080 × 1920 | 30 | veryfast | 17 |
+| high-quality | 1080 × 1920 | 30 | fast | 15 |
+| ultra | 1080 × 1920 | 60 | medium | 14 |
 
-See the [operator guide](docs/guide.md), [reference audit](docs/audit.md), [skills](skills/) and [tests](tests/test_studio.py). MIT licensed. Unaffiliated with Roblox.
+## Ongoing production
+
+```bash
+python run.py --automation --count 3 --voice kokoro
+```
+
+The worker resumes pending jobs, checks the local day limit before starting new ones and waits between batches. Defaults are three new jobs per day, Asia/Kolkata, one hour between batches. Manual jobs count toward the automation limit but can be started explicitly beyond it. Stop with Ctrl+C. The worker exits when it exhausts the eight examples.
+
+For fresh scripts, install and run a licensed JSON-capable instruction model in Ollama on loopback port 11434. Set `model` in an ignored local.json to its installed tag, then use `python run.py --config local.json --automation --count 3 --voice kokoro`. Try `--dry-run` first. Model quality varies. To supply your own material, save one [story object](examples/stories.json) as episode.json. The [writing brief](config/prompt.txt) gives constraints.
+
+## Review and operation
+
+Only a technically passing draft becomes a master. Read quality.json, watch the entire movie and check rights and title. The weighted score starts empty. Scheduling requires a matching review, at least 90 points, explicit channel configuration and approval. **Generation never uploads.**
+
+* [Setup, recovery, host integrations, service and publishing](docs/guide.md)
+* [Architecture and audit](ARCHITECTURE.md) · [Known issues](KNOWN_ISSUES.md) · [Change log](CHANGELOG.md)
+* [Plan](IMPLEMENTATION_PLAN.md) · [Progress](PROGRESS.md) · [Tests](tests/) · [Role instructions](skills/)
+* [Historical examples](examples/) contain earlier reports and stills. Their proxy scores predate this review system.
+
+MIT project license. External programs, speech data, model weights and fonts have separate terms. Unaffiliated with Roblox.

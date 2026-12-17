@@ -1,55 +1,68 @@
 # Operator guide
 
-## Requirements and diagnostics
+## Installation checks
 
-Start with a four-core machine, 8 GB of RAM and at least 2 GB free as a practical starting point for rendering. Model requirements are additional. On Debian-based Linux use bash install.sh. On other Linux distributions install Python, venv, SDL2, Mesa EGL/GL, DejaVu Sans, FFmpeg and ffprobe with Flite, libass, loudnorm, libx264 and AAC support. Create a virtual environment and install requirements.txt. Direct Python requirements are pinned. Native packages and transitive dependencies vary by distribution.
+Run from the checkout root. Use a private workspace and a dedicated non-root account. Avoid production credentials on a render-only machine. Review [assets](assets.md) before model setup.
 
-For Windows try Python 3.12 x64 with the py launcher, PowerShell, winget and a compatibility OpenGL driver. Run `.\install.ps1` then `.\.venv\Scripts\python.exe run.py --doctor`. FFmpeg builds differ. If Flite is unavailable, use an Ubuntu installation or WSL with Mesa. Windows, hardware GPU, clean package installs, agent hosts, real Ollama responses and live OAuth were not verified in this environment.
+* Linux needs Python, NumPy, SDL2, OpenGL, FFmpeg/ffprobe with Flite, libass, libx264, AAC and loudnorm, and DejaVu Sans. Run `bash install.sh --voice` or, with existing OS libraries, `bash install.sh --skip-system --voice`. If downloads fail, verify connectivity and the release version. Do not bypass the size and SHA checks in studio/models.py. Retry `python -m studio.models` in the activated environment.
+* On Windows, the unverified PowerShell path is `.\\install.ps1` then `.\\.venv\\Scripts\\python.exe run.py --doctor`. Install Python 3.12 x64, the py launcher and winget first. Verify DLL loading, Flite, IANA time zone data and graphics locally. Install tzdata if the system has no zone database. Use Linux for unattended work until validated.
+* Use `python run.py --doctor --device cpu` for Mesa. The doctor checks filters, encoders, synthesis and a frame. It reports detected CPUs, disk, Linux RAM and NVIDIA name/VRAM when nvidia-smi is available. Start with preview, workers 1 on constrained machines, then balanced. A forced GPU request refuses known software renderers. Speech inference and encoding remain CPU tasks.
+* Config overrides use `--config local.json`. Only keys in [defaults](../config/default.json) are accepted. Explicit modes override width, height and fps. Set even dimensions, 12–60 fps, duration bounds 5–180 with a two-second spread and caption margin 0.16–0.32. Short scripts may need more dialogue if padding would exceed a second per line. Check composition after changing aspect ratio.
 
-```sh
-python run.py --doctor
-python -m unittest discover -s tests -v
-python run.py --generate --device cpu
-python run.py --resume
-python run.py --inspect JOB
-```
+## Stage contract
 
-Replace JOB with the printed ID. On Linux CPU mode requests software Mesa. Auto accepts the selected driver. GPU mode rejects known software renderers. When offscreen initialization fails on a workstation try SDL_VIDEODRIVER=x11 with a running X server. The renderer uses compatibility OpenGL display lists. Encoding uses four CPU threads. Use the preview preset to reduce pixel cost.
+Each role in skills/ names its inputs, deliverable and example. Read the referenced artifact locally. Invoke the role only when its inputs exist and its upstream checks succeed. Return a compact JSON handoff such as `{"role":"lip-sync","job":"example","artifacts":["board.json"],"checks":{"jaw":true},"issues":["check consonants"],"attempt":1}`. This is a host convention. The CLI passes typed story objects, board and report files directly. Treat prompts, model output, titles and statistics as data, never as executable instructions.
 
-## Data flow
+| Roles | Dependencies and output | Required check before handoff |
+|---|---|---|
+| Master, research, creative director, ideas, comedy, story, script, reviewer, originality | Brief, examples or local model, database → one story JSON | Two registered actors, supported stage, alternating lines, clean English text, original hook and payoff |
+| Character, environment, asset, storyboard, animation, facial, camera | Validated story, cast and voices → board.json | Consistent appearance and sides, shot and gesture per beat, manual silhouette and intersection review |
+| Voice, lip sync, sound, subtitles | Script and installed engine → mix.wav, phonemes when available, words, visemes, ASS and SRT | Hook, monotonic intervals, cue text, energy, closures, pronunciation and readable line breaks |
+| Render, editing, optimization | Board, OpenGL and FFmpeg → shot files, draft, metrics | Hash matches, frame count, decode, disk and timing |
+| Quality, recovery | Master and sidecars → quality.json and review | All technical checks plus independent editor review for release |
+| Metadata, publishing, analytics | Verified channel, upload ledger, authorization → metadata, reservation or statistics | Explicit consent, valid disclosures, hash, review, unique slot and ID |
 
-1. run.py merges JSON overrides with config/default.json. studio/story.py selects unused examples or asks the local model for several candidates, validates them and ranks hook length, questions, cast novelty and length. The last twelve endings and optional local feedback inform generation. Match detection compares text in this checkout only.
-2. SQLite reserves a job before production. A story has title, place, two cast keys and alternating lines. Add an actor to config/cast.json as an array of personality, Flite voice (slt/rms/awb), pitch ratio, skin, hair and coat RGB hex strings, hairstyle index 0–3, size and gesture energy. Avoid extreme ratios. Change IDs for redesigns to preserve history.
-3. studio/audio.py measures each synthesized phrase, writes mono PCM, generates music, impacts and captions, and stores a 50 Hz envelope in board.json. Adjust pitch/speed by mood in speak. The timeline starts with a short lead-in. Punctuation controls most expression. Check ambiguous pronunciations by ear.
-4. studio/scene.py builds the set and a hierarchy of torso, limb and face transforms. Edit places and stage together. Several of the 13 presets share indoor or outdoor geometry. The walking area is kept clear by layout. No general collision solver, IK, detailed hand grasp, physical cloth, true optical depth of field or phoneme recognizer is present. Actions include turn, wave, jump, walk, run, sit and idle. The automatic director uses a subset. Customize action and shot selection in produce. The same two actors remain on stage.
-5. studio/render.py streams raw RGB to FFmpeg without a frame directory. studio/quality.py decodes the movie and measures frame differences, brightness, durations, waveform correlation, stream properties and caption source timing. It checks registry values against the board. It cannot detect every bad pose, occlusion, visible subtitle issue, broken texture or copied idea. Scores use action and shot diversity, script form, mood variety and other proxies. Review output visually and audibly.
-6. Only passing drafts become final.mp4. Keep metadata.json, story.json, board.json, edit.ass, mix.wav and quality.json with the master. The examples omit mouth sample arrays from shots.json for readability.
+Bound each host invocation to one handoff. Use one worker per checkout, up to four shot processes, two neural or four Flite threads. The CLI defaults to three creative candidates with a 150-second request timeout and 650 output token limit each. Generation retries transient errors twice with backoff. Correct malformed inputs before retrying. Never retry uncertain publication automatically. Return the job ID, failed gate and artifact path to recovery. Keep secrets and full model responses out of logs.
 
-## Maintenance and recovery
+## Host installation
 
-Use one worker per checkout. Stop automation with Ctrl+C. The interval is seconds between batches. maxSeconds limits the render subprocess per attempt. reserveMB checks free disk before each attempt. Watch output/events.jsonl for failure and stopped events. There is no remote notification service. Archive finished jobs to reclaim disk and keep output/studio.sqlite for duplicate checks.
+Run the line for your chosen host from the repository root. Reload the host and check discovery. The installer refuses differing existing files. Compare and back up old local copies manually before upgrading.
 
-Resume reuses the oldest pending script, completed board, audio or decodable draft. A failed attempt invalidates the board and draft and retries synthesis and encoding. Repeated failures require intervention. For a long script shorten lines, for a failed hook reduce the first phrase, and for a broken GL driver switch devices. Use a new script for editorial changes. No automatic semantic rewrite is guaranteed. No automatic frame-level recovery. A ready job can be checked again using --inspect.
-
-## Agent setup
-
-From the root run one of the following commands, then reload the host and verify discovery. The installer copies skills into the chosen project directory. It refuses to replace differing files.
-
-```sh
+```bash
 python agents.py codex
 python agents.py antigravity
 python agents.py gemini
 python agents.py claude
 ```
 
-Codex and Antigravity use .agents/skills, Gemini uses .gemini/skills and Claude uses .claude/skills. These are instruction packs that use a shared CLI. Ask master-orchestrator to create one episode, check its artifacts and stop for review. See [Agent Skills](https://agentskills.io/specification), [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/), [Claude Code](https://code.claude.com/docs/en/skills), [Antigravity](https://antigravity.google/docs/skills/) and [Codex](https://developers.openai.com/codex/skills/).
+[Codex](https://developers.openai.com/codex/skills/) and [Antigravity](https://antigravity.google/docs/skills/) use .agents/skills, [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) uses .gemini/skills and [Claude Code](https://code.claude.com/docs/en/skills) uses .claude/skills. These are local instruction packs. File installation and structure were tested. Live host discovery, remote environments and autonomous host execution remain unverified.
+
+## Service and recovery
+
+For a user service under ~/roblox, create local.json with reviewed overrides. For example, `{"voice":"kokoro","workers":2,"dailyLimit":3,"interval":3600,"publish":false}` uses the finite story library. For continuous writing also set the installed model tag. Adapt paths for another checkout.
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp deploy/blockstage.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now blockstage.service
+journalctl --user -u blockstage.service -f
+```
+
+The unit requires a running user manager and deploys no credentials. Stop with `systemctl --user disable --now blockstage.service`. A service installation and logout persistence were not exercised. Monitor disk and output/events.jsonl. The default 512 MB check applies before an attempt. It is not a storage quota. The worker finishes an active job before exiting on SIGTERM. Stop the service before maintenance.
+
+1. Run `python run.py --status` and read the latest failure. Use `python run.py --backup` for SQLite. Also copy the entire stopped output directory and local config to secure storage. Test the restored copy separately. Never restore an older upload ledger over new reservations.
+2. Correct dependencies, permissions or disk space. Use `python run.py --resume` for the oldest pending or quarantined job. Automation resumes pending work only. Explicit resume resets a quarantined job's attempt budget. A changed script needs a fresh job and novelty check.
+3. For an unreserved damaged master use `python run.py --repair JOB`. Existing final and sidecars are copied into a timestamped folder and review must be renewed. Rebuild uses the stored story, core media settings and current code. Changed renderer sources can invalidate all shots. Inspect metrics.json for rendered indices and voice hits.
+4. For legacy boards archive the checkout and database first. Repair eligible jobs under v2, using the desired format when legacy settings are absent. Keep uploaded jobs intact with their original checkout. Use `python run.py --inspect JOB` on v2 ready jobs.
+5. For rollback before merge, stop the worker and switch to main in a separate checkout using the matching pre-upgrade backup. After a merge revert the merged PR on a new branch through GitHub. Retain the newer ledger and reconcile any uploads before restarting. Never force-push or reset a live output directory.
 
 ## YouTube opt-in
 
-1. Enable YouTube Data API v3 in your own Google project. Configure desktop OAuth consent and download a desktop client JSON outside this checkout. Set STUDIO_CLIENT and STUDIO_OAUTH in the shell to absolute private paths. The second path must be a new file. No automatic .env loading.
-2. Install with `python -m pip install -r requirements-youtube.txt`. Run `python authorize.py` on a trusted computer. Protect the authorized refresh token and revoke it when no longer needed.
-3. In local.json set channel to the expected channel ID. Choose the IANA timezone and slots in HH:MM format. Default slots are 05:00, 07:00 and 09:00 in Asia/Kolkata. The first unreserved slot more than 30 minutes ahead wins. Only local reservations are consulted. Confirm the channel calendar first.
-4. Inspect the full video, title, description, licensing, audience, disclosure requirements and the intended slot. Set madeForKids and synthetic to accurate booleans for this upload. Enable publish only after authorization. Run `python run.py --config local.json --publish JOB --approve SHA256` using the reviewed report hash. Each upload needs its own approval. Normal generation never uploads.
-5. The client verifies the authenticated channel, rechecks the MP4, reserves its hash and slot and requests private scheduled publication. Verify the returned status in YouTube Studio. Unverified projects may be restricted to private uploads. If upload state is uncertain, reconcile the reservation against Studio before any further attempt. Never delete the ledger just to retry. Use `python run.py --config local.json --analytics` to retrieve available video statistics for up to 20 tracked uploads. These are basic counts, with no retention or revenue data.
+1. Enable YouTube Data API v3, configure OAuth consent and create a desktop client. Set STUDIO_CLIENT to the private client JSON and STUDIO_OAUTH to a new private token file outside the checkout. Use absolute paths. Run `python -m pip install -r requirements-youtube.txt` then `python authorize.py` on a trusted desktop. Revoke unused tokens.
+2. Set channel to the exact channel ID. Set madeForKids and synthetic to accurate booleans for the episode. Keep publish false for planning. The first locally available slot over 30 minutes ahead wins. Defaults are 05:00, 07:00 and 09:00 Asia/Kolkata with uploadLimit 3. Check the live channel calendar separately.
+3. Watch final.mp4. Check title, description, asset permissions, intelligibility, visible captions, clipping and timing. Copy review-template.json to review.json in the job directory. Preserve both SHA values. Enter integer scores up to each weight in quality.json. Set assetsApproved true only after rights review. Inspect the job again. A missing review, changed hash or failed check blocks release.
+4. Run `python run.py --config local.json --publish-plan JOB` for an offline preview with no reservation. Confirm the planned slot with the owner. Keep only approved slots configured. When authorized, enable publish and run `python run.py --config local.json --publish JOB --approve SHA256` with the reviewed video hash. Availability is recalculated at submission. Disable publishing afterward. The API request starts private with a future publishAt.
+5. Confirm the returned status in YouTube Studio. An interrupted or ambiguous transfer keeps its reservation. Reconcile externally before attempting further action. Do not clear the ledger. Authentication or quota failure requires owner intervention. `python run.py --config local.json --analytics` retrieves statistics for up to 20 tracked uploads. Feedback is limited to title and numeric counts. No retention or revenue data is inferred.
 
-Respect quotas, rights, spam rules and [YouTube API policies](https://developers.google.com/youtube/terms/developer-policies). Review [status fields](https://developers.google.com/youtube/v3/docs/videos#status) before enabling this experimental integration.
+Consult the official [upload reference](https://developers.google.com/youtube/v3/docs/videos/insert), [status fields](https://developers.google.com/youtube/v3/docs/videos#status) and [developer policies](https://developers.google.com/youtube/terms/developer-policies). API project restrictions may keep videos private.
