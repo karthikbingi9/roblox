@@ -1,7 +1,32 @@
 {
- "width":1080, "height":1920, "fps":30, "device":"auto",
- "retries":2, "interval":3600, "maxSeconds":1800, "reserveMB":512,
- "model":null, "candidates":3, "minimum":85,
- "publish":false, "timezone":"Asia/Kolkata", "slots":["05:00","07:00","09:00"],
- "channel":null, "madeForKids":null, "synthetic":null
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "device": "auto",
+  "retries": 2,
+  "interval": 3600,
+  "maxSeconds": 1800,
+  "reserveMB": 512,
+  "model": null,
+  "candidates": 3,
+  "minimum": 90,
+  "publish": false,
+  "timezone": "Asia/Kolkata",
+  "slots": [
+    "05:00",
+    "07:00",
+    "09:00"
+  ],
+  "channel": null,
+  "madeForKids": null,
+  "synthetic": null,
+  "voice": "flite",
+  "minDuration": 30,
+  "maxDuration": 60,
+  "margin": 0.22,
+  "lufs": -16,
+  "peak": -1.5,
+  "workers": 0,
+  "dailyLimit": 3,
+  "uploadLimit": 3
 }

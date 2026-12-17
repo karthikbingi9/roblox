@@ -72,6 +72,6 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp)
             for name in ['story.json','board.json']:
-                (d/name).write_text(json.dumps(dict(stories[0],format=[360,640,15,480])))
+                (d/name).write_text(json.dumps(stories[0] if name=='story.json' else dict(stories[0],format=[360,640,15,480])))
             (d/'draft.mp4').write_bytes(b'bad')
             with self.assertRaises(subprocess.CalledProcessError): inspect(d)
