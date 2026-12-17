@@ -34,7 +34,7 @@ The human rubric allocates 20 each to story and voice, 15 each to visual quality
 
 ## Verification
 
-* Baseline suite 10 passed. Updated Linux suite 25 passed, zero failed, zero skipped in the final local run. Earlier failures in configuration precedence and the skill example assertion were corrected and rerun. The intentional corrupt-container fixture emits an FFmpeg diagnostic.
+* Baseline suite 10 passed. Updated Linux suite 26 passed, zero failed, zero skipped in the final local run. Earlier failures in configuration precedence and the skill example assertion were corrected and rerun. The intentional corrupt-container fixture emits an FFmpeg diagnostic.
 * One corrupted preview clip triggered one shot rebuild, 11 clip hits and 12 speech hits, yielding the same final hash. Removing caption content failed inspection. Simulated failures exhausted three attempts and quarantined the job.
 * Tested a fresh Python environment with existing OS libraries and verified local weights, Kokoro doctor, three queued neural previews, real offline publication planning, repair, backup, benchmark, worker SIGTERM and restart at the daily cap. No network publication or channel lookup was attempted.
 * Ruff format, lint, compileall and pip check passed. pip-audit reported no known vulnerabilities in the resolved core, voice and YouTube requirement sets. This does not cover OS codecs, future advisories or the full runtime attack surface.

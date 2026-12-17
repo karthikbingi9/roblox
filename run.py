@@ -182,7 +182,9 @@ def run_job(db, args, cfg):
 
 def benchmark(cfg):
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
-        folder = Path(tmp)
+        # Isolate both the voice and shot caches from production history.
+        folder = Path(tmp) / "trial"
+        folder.mkdir()
         for label in ("cold", "repeat"):
             render(folder, read("examples/stories.json")[0], cfg)
             print(label, read(folder / "metrics.json"))

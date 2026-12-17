@@ -215,3 +215,16 @@ class Pipeline(unittest.TestCase):
             data = p.read_text()
             for requirement in ["description:", "## Handoff", "python ", "stage contract"]:
                 self.assertIn(requirement, data, str(p))
+
+    def test_benchmark_isolates_voice_cache(self):
+        with (
+            patch.object(run, "OUT", self.root),
+            patch.object(run, "render") as render,
+            patch.object(run, "read", side_effect=[[self.s], {}, [self.s], {}]),
+        ):
+            run.benchmark(self.cfg)
+            self.assertEqual(render.call_count, 2)
+            a, b = [call.args[0] for call in render.call_args_list]
+            self.assertEqual(a, b)
+            self.assertNotEqual(a.parent, self.root)
+            self.assertFalse(a.exists())
