@@ -1,0 +1,31 @@
+{
+  "score": 92,
+  "proxies": {
+    "animation": 25,
+    "story": 16,
+    "delivery": 12,
+    "identity": 10,
+    "visual": 10,
+    "engagement": 9,
+    "sync": 5,
+    "originality": 5
+  },
+  "checks": {
+    "format": true,
+    "duration": true,
+    "light": true,
+    "motion": true,
+    "voice": true,
+    "mouth": true,
+    "captions": true,
+    "cast": true,
+    "hook": true,
+    "script": true
+  },
+  "passed": true,
+  "frames": 997,
+  "seconds": 33.233333,
+  "minEnvelopeCorrelation": 0.972,
+  "sha256": "070ae071e6b8ae599a26d864cab982d155069671efafab342c8f92c20c9a2814",
+  "limits": "Structural proxies only. No semantic, audience, collision or perceptual certification."
+}

@@ -1,0 +1,156 @@
+{
+  "lines": [
+    {
+      "text": "I just fired math!",
+      "side": -1,
+      "emotion": "shock",
+      "shot": "wide",
+      "action": "jump",
+      "start": 0.07,
+      "stop": 1.37625,
+      "end": 1.63625
+    },
+    {
+      "text": "How did you even become the principal?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "medium",
+      "action": "wave",
+      "start": 1.63625,
+      "stop": 4.3256250000000005,
+      "end": 4.585625
+    },
+    {
+      "text": "I found this badge in the lost and found.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "close",
+      "action": "idle",
+      "start": 4.585625,
+      "stop": 7.094833333333334,
+      "end": 7.354833333333334
+    },
+    {
+      "text": "That says principal for a day.",
+      "side": 1,
+      "emotion": "happy",
+      "shot": "shoulder",
+      "action": "turn",
+      "start": 7.354833333333334,
+      "stop": 9.471166666666667,
+      "end": 9.731166666666667
+    },
+    {
+      "text": "Exactly. First rule, lunch lasts six hours.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "reaction",
+      "action": "wave",
+      "start": 9.731166666666667,
+      "stop": 13.073458333333333,
+      "end": 13.333458333333333
+    },
+    {
+      "text": "Second rule, everybody gets a puppy!",
+      "side": 1,
+      "emotion": "shock",
+      "shot": "medium",
+      "action": "idle",
+      "start": 13.333458333333333,
+      "stop": 15.864708333333333,
+      "end": 16.124708333333334
+    },
+    {
+      "text": "Done. Why is my phone buzzing?",
+      "side": -1,
+      "emotion": "doubt",
+      "shot": "zoom",
+      "action": "wave",
+      "start": 16.124708333333334,
+      "stop": 18.107916666666668,
+      "end": 18.36791666666667
+    },
+    {
+      "text": "The cafeteria needs nine hundred sandwiches.",
+      "side": 1,
+      "emotion": "happy",
+      "shot": "wide",
+      "action": "walk",
+      "start": 18.36791666666667,
+      "stop": 21.379333333333335,
+      "end": 21.639333333333337
+    },
+    {
+      "text": "Okay. Who usually pays for all that?",
+      "side": -1,
+      "emotion": "doubt",
+      "shot": "medium",
+      "action": "wave",
+      "start": 21.639333333333337,
+      "stop": 24.30504166666667,
+      "end": 24.565041666666673
+    },
+    {
+      "text": "The principal. Also, the puppies are here.",
+      "side": 1,
+      "emotion": "happy",
+      "shot": "close",
+      "action": "idle",
+      "start": 24.565041666666673,
+      "stop": 27.35845833333334,
+      "end": 27.61845833333334
+    },
+    {
+      "text": "Where do I put this badge back?",
+      "side": -1,
+      "emotion": "doubt",
+      "shot": "shoulder",
+      "action": "turn",
+      "start": 27.61845833333334,
+      "stop": 29.37658333333334,
+      "end": 29.95658333333334
+    },
+    {
+      "text": "Too late. You owe the dogs a math lesson.",
+      "side": 1,
+      "emotion": "dry",
+      "shot": "zoom",
+      "action": "wave",
+      "start": 29.95658333333334,
+      "stop": 32.651166666666676,
+      "end": 33.231166666666674
+    }
+  ],
+  "format": [
+    1080,
+    1920,
+    30,
+    997
+  ],
+  "cast": [
+    [
+      "sarcastic",
+      "slt",
+      1.06,
+      "ffab72",
+      "39203b",
+      "e84455",
+      0,
+      1.0,
+      0.8
+    ],
+    [
+      "confused",
+      "rms",
+      1.19,
+      "ffcd96",
+      "883b25",
+      "149bb7",
+      1,
+      0.97,
+      1.1
+    ]
+  ],
+  "place": "school",
+  "device": "auto"
+}

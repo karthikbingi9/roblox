@@ -1,0 +1,41 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Main,DejaVu Sans,76,&H00FFFFFF,&H00FFFFFF,&H00201615,&H80000000,-1,0,0,0,100,100,0,0,1,7,4,2,75,75,345,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:00.07,0:00:01.38,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}I JUST FIRED {\c&H38DCFF&}MATH!
+Dialogue: 0,0:00:01.64,0:00:02.83,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}HOW DID YOU {\c&H38DCFF&}EVEN
+Dialogue: 0,0:00:02.83,0:00:03.58,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}BECOME {\c&H38DCFF&}THE
+Dialogue: 0,0:00:03.58,0:00:04.33,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}{\c&H38DCFF&}PRINCIPAL?
+Dialogue: 0,0:00:04.59,0:00:05.74,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}I FOUND THIS {\c&H38DCFF&}BADGE
+Dialogue: 0,0:00:05.74,0:00:06.71,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}IN THE LOST {\c&H38DCFF&}AND
+Dialogue: 0,0:00:06.71,0:00:07.09,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}{\c&H38DCFF&}FOUND.
+Dialogue: 0,0:00:07.35,0:00:08.04,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}THAT {\c&H38DCFF&}SAYS
+Dialogue: 0,0:00:08.04,0:00:09.17,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}PRINCIPAL FOR {\c&H38DCFF&}A
+Dialogue: 0,0:00:09.17,0:00:09.47,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}{\c&H38DCFF&}DAY.
+Dialogue: 0,0:00:09.73,0:00:10.87,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}EXACTLY. {\c&H38DCFF&}FIRST
+Dialogue: 0,0:00:10.87,0:00:12.26,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}RULE, LUNCH {\c&H38DCFF&}LASTS
+Dialogue: 0,0:00:12.26,0:00:13.07,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}SIX {\c&H38DCFF&}HOURS.
+Dialogue: 0,0:00:13.33,0:00:14.23,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}SECOND {\c&H38DCFF&}RULE,
+Dialogue: 0,0:00:14.23,0:00:15.42,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}EVERYBODY GETS {\c&H38DCFF&}A
+Dialogue: 0,0:00:15.42,0:00:15.86,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}{\c&H38DCFF&}PUPPY!
+Dialogue: 0,0:00:16.12,0:00:17.15,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}DONE. WHY IS {\c&H38DCFF&}MY
+Dialogue: 0,0:00:17.15,0:00:18.11,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}PHONE {\c&H38DCFF&}BUZZING?
+Dialogue: 0,0:00:18.37,0:00:19.30,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}THE {\c&H38DCFF&}CAFETERIA
+Dialogue: 0,0:00:19.30,0:00:20.59,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}NEEDS NINE {\c&H38DCFF&}HUNDRED
+Dialogue: 0,0:00:20.59,0:00:21.38,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}{\c&H38DCFF&}SANDWICHES.
+Dialogue: 0,0:00:21.64,0:00:22.93,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}OKAY. WHO {\c&H38DCFF&}USUALLY
+Dialogue: 0,0:00:22.93,0:00:24.31,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}PAYS FOR ALL {\c&H38DCFF&}THAT?
+Dialogue: 0,0:00:24.57,0:00:25.54,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}THE {\c&H38DCFF&}PRINCIPAL.
+Dialogue: 0,0:00:25.54,0:00:26.73,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}ALSO, THE {\c&H38DCFF&}PUPPIES
+Dialogue: 0,0:00:26.73,0:00:27.36,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}ARE {\c&H38DCFF&}HERE.
+Dialogue: 0,0:00:27.62,0:00:28.44,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}WHERE DO I {\c&H38DCFF&}PUT
+Dialogue: 0,0:00:28.44,0:00:29.38,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}THIS BADGE {\c&H38DCFF&}BACK?
+Dialogue: 0,0:00:29.96,0:00:31.13,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}TOO LATE. YOU {\c&H38DCFF&}OWE
+Dialogue: 0,0:00:31.13,0:00:32.17,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}THE DOGS A {\c&H38DCFF&}MATH
+Dialogue: 0,0:00:32.17,0:00:32.65,Main,,0,0,0,,{\fscx87\fscy87\t(0,90,\fscx100\fscy100)}{\c&H38DCFF&}LESSON.

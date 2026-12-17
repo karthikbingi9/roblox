@@ -1,0 +1,156 @@
+{
+  "lines": [
+    {
+      "text": "The ocean just called!",
+      "side": -1,
+      "emotion": "shock",
+      "shot": "wide",
+      "action": "jump",
+      "start": 0.07,
+      "stop": 1.475625,
+      "end": 1.735625
+    },
+    {
+      "text": "What does an entire ocean want?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "medium",
+      "action": "wave",
+      "start": 1.735625,
+      "stop": 3.7149583333333336,
+      "end": 3.9749583333333334
+    },
+    {
+      "text": "A refund. I sold it a waterproof phone.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "close",
+      "action": "idle",
+      "start": 3.9749583333333334,
+      "stop": 6.319125,
+      "end": 6.5791249999999994
+    },
+    {
+      "text": "Did you actually check if it works underwater?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "shoulder",
+      "action": "turn",
+      "start": 6.5791249999999994,
+      "stop": 9.212625,
+      "end": 9.472624999999999
+    },
+    {
+      "text": "Of course. I called it from my bathtub.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "reaction",
+      "action": "wave",
+      "start": 9.472624999999999,
+      "stop": 12.238833333333332,
+      "end": 12.498833333333332
+    },
+    {
+      "text": "Then why does it want its money back?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "medium",
+      "action": "idle",
+      "start": 12.498833333333332,
+      "stop": 14.582708333333333,
+      "end": 14.842708333333333
+    },
+    {
+      "text": "It keeps getting calls from a guy named Ray.",
+      "side": -1,
+      "emotion": "angry",
+      "shot": "zoom",
+      "action": "wave",
+      "start": 14.842708333333333,
+      "stop": 17.123291666666667,
+      "end": 17.38329166666667
+    },
+    {
+      "text": "That's a fish. Just block his number.",
+      "side": 1,
+      "emotion": "happy",
+      "shot": "wide",
+      "action": "walk",
+      "start": 17.38329166666667,
+      "stop": 19.746833333333335,
+      "end": 20.006833333333336
+    },
+    {
+      "text": "I tried. Now there are forty missed calls.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "medium",
+      "action": "wave",
+      "start": 20.006833333333336,
+      "stop": 22.853583333333336,
+      "end": 23.113583333333338
+    },
+    {
+      "text": "Forty? Who else has that number?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "close",
+      "action": "idle",
+      "start": 23.113583333333338,
+      "stop": 25.53941666666667,
+      "end": 25.799416666666673
+    },
+    {
+      "text": "Hang on. It's another message from Ray.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "shoulder",
+      "action": "turn",
+      "start": 25.799416666666673,
+      "stop": 27.978375000000007,
+      "end": 28.55837500000001
+    },
+    {
+      "text": "Read it. Oh no. He started a school.",
+      "side": 1,
+      "emotion": "dry",
+      "shot": "zoom",
+      "action": "wave",
+      "start": 28.55837500000001,
+      "stop": 31.224916666666676,
+      "end": 31.804916666666678
+    }
+  ],
+  "format": [
+    1080,
+    1920,
+    30,
+    955
+  ],
+  "cast": [
+    [
+      "overconfident",
+      "awb",
+      1.08,
+      "bc6940",
+      "291e32",
+      "7045ce",
+      2,
+      1.04,
+      1.2
+    ],
+    [
+      "innocent",
+      "slt",
+      1.21,
+      "ffbf81",
+      "d26b25",
+      "ff9224",
+      2,
+      0.94,
+      1.0
+    ]
+  ],
+  "place": "beach",
+  "device": "auto"
+}

@@ -1,0 +1,156 @@
+{
+  "lines": [
+    {
+      "text": "My shadow quit!",
+      "side": -1,
+      "emotion": "shock",
+      "shot": "wide",
+      "action": "jump",
+      "start": 0.07,
+      "stop": 1.1865416666666668,
+      "end": 1.4522326388888889
+    },
+    {
+      "text": "Wait. Who's that standing behind you?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "medium",
+      "action": "wave",
+      "start": 1.4522326388888889,
+      "stop": 4.146149305555555,
+      "end": 4.411840277777777
+    },
+    {
+      "text": "That's a temporary shadow. He charges by the hour.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "close",
+      "action": "idle",
+      "start": 4.411840277777777,
+      "stop": 7.4682152777777775,
+      "end": 7.7339062499999995
+    },
+    {
+      "text": "What happened to the one you grew up with?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "shoulder",
+      "action": "turn",
+      "start": 7.7339062499999995,
+      "stop": 9.74128125,
+      "end": 10.006972222222222
+    },
+    {
+      "text": "He wanted weekends off. I said no.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "reaction",
+      "action": "wave",
+      "start": 10.006972222222222,
+      "stop": 12.483638888888889,
+      "end": 12.74932986111111
+    },
+    {
+      "text": "You made him follow you everywhere for free?",
+      "side": 1,
+      "emotion": "doubt",
+      "shot": "medium",
+      "action": "idle",
+      "start": 12.74932986111111,
+      "stop": 15.38470486111111,
+      "end": 15.650395833333333
+    },
+    {
+      "text": "I gave him a raise last summer!",
+      "side": -1,
+      "emotion": "shock",
+      "shot": "zoom",
+      "action": "wave",
+      "start": 15.650395833333333,
+      "stop": 17.29627083333333,
+      "end": 17.561961805555555
+    },
+    {
+      "text": "You stood on a chair. That doesn't count.",
+      "side": 1,
+      "emotion": "happy",
+      "shot": "wide",
+      "action": "walk",
+      "start": 17.561961805555555,
+      "stop": 19.901128472222222,
+      "end": 20.166819444444442
+    },
+    {
+      "text": "Fine. I'll call him and say I'm sorry.",
+      "side": -1,
+      "emotion": "happy",
+      "shot": "medium",
+      "action": "wave",
+      "start": 20.166819444444442,
+      "stop": 22.44323611111111,
+      "end": 22.70892708333333
+    },
+    {
+      "text": "He's busy. He got a job at the castle.",
+      "side": 1,
+      "emotion": "happy",
+      "shot": "close",
+      "action": "idle",
+      "start": 22.70892708333333,
+      "stop": 25.29217708333333,
+      "end": 25.557868055555552
+    },
+    {
+      "text": "What does a shadow do in a castle?",
+      "side": -1,
+      "emotion": "doubt",
+      "shot": "shoulder",
+      "action": "turn",
+      "start": 25.557868055555552,
+      "stop": 27.49511805555555,
+      "end": 28.080809027777775
+    },
+    {
+      "text": "He's a knight. He works the dark shift.",
+      "side": 1,
+      "emotion": "dry",
+      "shot": "zoom",
+      "action": "wave",
+      "start": 28.080809027777775,
+      "stop": 30.524309027777775,
+      "end": 31.11
+    }
+  ],
+  "format": [
+    1080,
+    1920,
+    30,
+    934
+  ],
+  "cast": [
+    [
+      "mischievous",
+      "awb",
+      1.22,
+      "e89658",
+      "352040",
+      "3d62dd",
+      0,
+      0.96,
+      1.2
+    ],
+    [
+      "dramatic",
+      "slt",
+      0.99,
+      "965034",
+      "291e2e",
+      "bd3173",
+      3,
+      1.03,
+      1.4
+    ]
+  ],
+  "place": "fantasy",
+  "device": "auto"
+}
