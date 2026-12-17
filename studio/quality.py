@@ -21,7 +21,13 @@ def inspect(folder,minimum=85,filename='draft.mp4'):
     num,den=map(int,v['avg_frame_rate'].split('/'))
     raw=sp.check_output(['ffmpeg','-v','error','-xerror','-i',str(path),'-vf','scale=64:64:flags=fast_bilinear','-pix_fmt','gray','-f','rawvideo','-'],timeout=300)
     frames=np.frombuffer(raw,np.uint8).reshape(-1,4096)
-    delta=np.abs(np.diff(frames.astype('f'),axis=0)).mean(axis=1)
+    # Overlap one frame across batches so no transition escapes the gate.
+    if len(frames)<2:
+        raise ValueError("insufficient decoded frames")
+    delta=np.concatenate([
+        np.abs(np.diff(frames[i:i+65].astype(np.int16),axis=0)).mean(axis=1)
+        for i in range(0,len(frames)-1,64)
+    ])
     pcm=np.frombuffer(sp.check_output(['ffmpeg','-v','error','-xerror','-i',str(path),'-vn','-ar','24000','-ac','1','-f','f32le','-'],timeout=60),'<f4')
     caption=(folder/'edit.ass').read_text(encoding='utf8')
     cues=[x.split(',',9) for x in caption.splitlines() if x.startswith('Dialogue:')]
@@ -36,7 +42,7 @@ def inspect(folder,minimum=85,filename='draft.mp4'):
     gates={
         'format':(v['width'],v['height'],num/den,v['codec_name'],a['codec_name'])==(w,h,fps,'h264','aac'),
         'duration':30<=duration<=60.01 and len(frames)==n and abs(len(pcm)/24000-duration)<.1,
-        'light':frames.mean(axis=1).min()>12 and frames.std(axis=1).min()>6,
+        'light':frames.mean(axis=1).min()>12 and all(frames[i:i+64].std(axis=1).min()>6 for i in range(0,len(frames),64)),
         'motion':np.convolve((delta>.23).astype(int),np.ones(fps),'valid').min()>0,
         'voice':.018<np.sqrt(np.mean(pcm**2))<.35 and abs(pcm).max()<1 and max(l['end']-l['stop'] for l in lines)<1.5,
         'mouth':min(corr)>.60,
@@ -55,7 +61,7 @@ def inspect(folder,minimum=85,filename='draft.mp4'):
         'sync':5*int(gates['mouth'] and gates['captions']),
         'originality':5*int(len(set(story['lines']))==len(lines))}
     total=sum(scores.values())
-    report=dict(score=total,proxies=scores,checks={k:bool(b) for k,b in gates.items()},passed=bool(all(gates.values()) and total>=max(85,minimum)),
+    report=dict(technicalScore=10*sum(bool(v) for v in gates.values()),score=total,proxies=scores,checks={k:bool(b) for k,b in gates.items()},passed=bool(all(gates.values()) and total>=max(85,minimum)),
                 frames=n,seconds=duration,minEnvelopeCorrelation=round(min(corr),3),sha256=digest(path),
                 limits='Structural proxies only. No semantic, audience, collision or perceptual certification.')
     write(folder/'quality.json',report)

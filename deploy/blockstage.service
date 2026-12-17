@@ -1,0 +1,18 @@
+[Unit]
+Description=Blockstage local generation
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+WorkingDirectory=%h/roblox
+ExecStart=%h/roblox/.venv/bin/python run.py --config local.json --automation
+Restart=on-failure
+RestartSec=60
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+KillSignal=SIGINT
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

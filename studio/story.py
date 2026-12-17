@@ -14,6 +14,12 @@ def write(path,obj):
     tmp.replace(path)
 
 def check(story,history=()):
+    if not isinstance(story,dict) or not {'cast','place','lines','title'}<=story.keys():
+        raise ValueError('missing script fields')
+    if not isinstance(story['cast'],list) or not all(isinstance(x,str) for x in story['cast']):
+        raise ValueError('cast must be a list of names')
+    if not isinstance(story['title'],str) or not isinstance(story['place'],str):
+        raise ValueError('title and place must be strings')
     cast=read('config/cast.json')
     if story['place'] not in places or len(story['cast'])!=2 or len(set(story['cast']))!=2 or not all(k in cast for k in story['cast']):
         raise ValueError('unknown location or cast')
@@ -21,7 +27,7 @@ def check(story,history=()):
     if not isinstance(lines,list) or not 10<=len(lines)<=16 or not 1<=len(story['title'])<=80:
         raise ValueError('need a title and 10 to 16 alternating lines')
     for line in [story['title'],*lines]:
-        if not re.fullmatch(r"[A-Za-z0-9 ,.!?'-]{1,105}",line) or not 1<=len(line.split())<=17 or max(map(len,line.split()))>17:
+        if not isinstance(line,str) or line!=" ".join(line.split()) or not re.fullmatch(r"[A-Za-z0-9 ,.!?'-]{1,105}",line) or not 1<=len(line.split())<=17 or max(map(len,line.split()))>17:
             raise ValueError('use short English lines without markup')
     if len(lines[0].split())>5 or len(set(lines))!=len(lines) or not 65<=len(' '.join(lines).split())<=125:
         raise ValueError('need a brief hook and 65-125 words without repeated lines')
@@ -42,21 +48,37 @@ def plan(cfg,history,idea=None):
             except ValueError: continue
             return s
         raise ValueError('For new ideas configure a local Ollama model or supply --script FILE')
-    recent=[(s['title'],s['lines'][-1],s['cast']) for s in history[-12:]]
+    recent=[(s['title'],s['lines'][-1],s['cast'],s['place']) for s in history[-12:]]
     prompt=Path('config/prompt.txt').read_text()+json.dumps(dict(idea=idea,avoid=recent,places=places,
         actors={k:v[0] for k,v in read('config/cast.json').items()},
         feedback=read('output/feedback.json') if Path('output/feedback.json').exists() else {}))
+    schema={'type':'object','required':['title','place','cast','lines'],
+            'properties':{'title':{'type':'string','maxLength':80},
+                          'place':{'enum':places},
+                          'cast':{'type':'array','minItems':2,'maxItems':2,
+                                  'items':{'enum':list(read('config/cast.json'))}},
+                          'lines':{'type':'array','minItems':10,'maxItems':16,
+                                   'items':{'type':'string','maxLength':105}}}}
     options=[]
     for _ in range(cfg['candidates']):
-        body=json.dumps(dict(model=cfg['model'],prompt=prompt,stream=False,format='json',
+        body=json.dumps(dict(model=cfg['model'],prompt=prompt,stream=False,format=schema,
             options={'temperature':.87,'seed':random.randrange(10000000),'num_predict':650})).encode()
-        with urllib.request.urlopen('http://127.0.0.1:11434/api/generate',body,timeout=150) as r:
-            response=json.load(r)['response']
         try:
+            with urllib.request.urlopen('http://127.0.0.1:11434/api/generate',body,timeout=150) as r:
+                raw=r.read(262145)
+                if len(raw)>262144:
+                    raise ValueError('model response too large')
+                response=json.loads(raw)['response']
             s=json.loads(response)
             check(s,history)
+        except OSError as exc:
+            if options:
+                break
+            if cfg.get('offlineFallback') is True and not idea:
+                return plan(dict(cfg,model=None),history)
+            raise RuntimeError('check local Ollama service and model tag') from exc
         except (ValueError,KeyError,TypeError) as e:
-            prompt+='\nCorrect this validation error: '+str(e)
+            prompt+='\nCorrect this validation error: '+str(e)[:180]
             continue
         rank=10-abs(len(' '.join(s['lines']).split())-88)/10-len(s['lines'][0].split())
         rank+=min(3,sum('?' in x for x in s['lines']))-sum(c in str(recent[-2:]) for c in s['cast'])

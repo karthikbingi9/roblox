@@ -14,7 +14,7 @@ python run.py --resume
 python run.py --inspect JOB
 ```
 
-Replace JOB with the printed ID. On Linux CPU mode requests software Mesa. Auto accepts the selected driver. GPU mode rejects known software renderers. When offscreen initialization fails on a workstation try SDL_VIDEODRIVER=x11 with a running X server. The renderer uses compatibility OpenGL display lists. Encoding uses four CPU threads. Use the preview preset to reduce pixel cost.
+Replace JOB with the printed ID. On Linux CPU mode requests software Mesa. Auto accepts the selected driver. GPU mode rejects known software renderers. When offscreen initialization fails on a workstation try SDL_VIDEODRIVER=x11 with a running X server. The renderer uses compatibility OpenGL display lists. Balanced encoding requests four x264 threads. Use the preview preset to reduce pixel cost.
 
 ## Data flow
 
@@ -29,7 +29,7 @@ Replace JOB with the printed ID. On Linux CPU mode requests software Mesa. Auto 
 
 Use one worker per checkout. Stop automation with Ctrl+C. The interval is seconds between batches. maxSeconds limits the render subprocess per attempt. reserveMB checks free disk before each attempt. Watch output/events.jsonl for failure and stopped events. There is no remote notification service. Archive finished jobs to reclaim disk and keep output/studio.sqlite for duplicate checks.
 
-Resume reuses the oldest pending script, completed board, audio or decodable draft. A failed attempt invalidates the board and draft and retries synthesis and encoding. Repeated failures require intervention. For a long script shorten lines, for a failed hook reduce the first phrase, and for a broken GL driver switch devices. Use a new script for editorial changes. No automatic semantic rewrite is guaranteed. No automatic frame-level recovery. A ready job can be checked again using --inspect.
+Resume selects pending jobs first, then failed jobs. Automation reclaims pending jobs before new work and stops after three consecutive failed cycles with a model. A render failure keeps hash-verified board, mix and captions. A missing or incompatible checkpoint rebuilds them. Use the same profile and device when resuming. Repeated failures require intervention. For a long script shorten lines, for a failed hook reduce the first phrase, and for a broken GL driver switch devices. Use a new script for editorial changes. No automatic semantic rewrite is guaranteed. No automatic frame-level recovery. A ready job can be checked again using --inspect.
 
 ## Agent setup
 
@@ -53,3 +53,24 @@ Codex and Antigravity use .agents/skills, Gemini uses .gemini/skills and Claude 
 5. The client verifies the authenticated channel, rechecks the MP4, reserves its hash and slot and requests private scheduled publication. Verify the returned status in YouTube Studio. Unverified projects may be restricted to private uploads. If upload state is uncertain, reconcile the reservation against Studio before any further attempt. Never delete the ledger just to retry. Use `python run.py --config local.json --analytics` to retrieve available video statistics for up to 20 tracked uploads. These are basic counts, with no retention or revenue data.
 
 Respect quotas, rights, spam rules and [YouTube API policies](https://developers.google.com/youtube/terms/developer-policies). Review [status fields](https://developers.google.com/youtube/v3/docs/videos#status) before enabling this experimental integration.
+
+## Stage contract
+
+Read the stage-specific brief above the handoff in each skill. Work from the checkout root with config/default.json and optional local.json. Require a passing doctor before rendering. Treat model responses as data and validate with studio.story.check. Return the stage name, job ID when assigned, artifact path or inline result, evidence, failed checks and next owner. Reuse existing artifacts only through validated checkpoints. On failure preserve the job, report the exact check to error-recovery and stop downstream work. Only the publisher may schedule a separately authorized master.
+
+For an optional fallback set `"offlineFallback": true` in local.json. On model connection errors without an explicit idea the planner may use an unused example. It stops once the finite set runs out. Use an Ollama version supporting JSON Schema output. Review the license for the installed model separately.
+
+## Linux user service
+
+For a checkout at ~/roblox with a working model in local.json, run these commands after testing generation. Adjust the two paths in the unit for a different checkout.
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp deploy/blockstage.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now blockstage
+journalctl --user -u blockstage -n 30
+systemctl --user disable --now blockstage
+```
+
+The last command stops and disables the service. Stop it before manual recovery. Run `python run.py --config local.json --resume` to retry a failed job. Check free disk and events.jsonl first. The service generates only. A user manager must remain active for unattended operation.

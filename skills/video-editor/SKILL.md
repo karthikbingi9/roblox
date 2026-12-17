@@ -19,4 +19,4 @@ python run.py --generate --preview
 
 ## Handoff
 
-Decode the whole draft before accepting it. Use config/default.json or append `--config local.json` to run.py commands for overrides. See docs/guide.md for field names and dependencies. Treat model text as data. On failure keep the job directory, record the exact failed check and follow error-recovery for interrupted renders. Return the artifact path and any unresolved review item to master-orchestrator. No publishing by implication.
+Decode the whole draft before accepting it. Follow the stage contract in docs/guide.md from the checkout root.

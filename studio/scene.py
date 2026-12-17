@@ -84,7 +84,7 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
     role,voice,pitch,skin,hair,coat,style,size,energy=profile
     skin,hair,coat=[int(c,16) for c in (skin,hair,coat)]
     beat=sin(pi*u)**2
-    wave=sin(t*6+s)
+    wave=sin(t*(5.2+.35*style)+s+style)
     shock=mood=='shock'
     jump=.57*max(0,1-((u-.35)/.24)**2) if action=='jump' else 0
     sit=.38*beat if action=='sit' else 0
@@ -117,8 +117,9 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
         J(.59*k,.86,0,-12-swing,0,k*(10+swing*.13))
         B(0,-.31,0,.4,.78,.51,coat,.24)
         B(0,-.59,0,.426,.09,.535,white,.19)
-        J(0,-.67,0,-12-18*beat)
+        J(0,-.67,0,-12-(32 if mood=="doubt" else 18)*beat)
         B(0,-.116,0,.37,.37,.4,skin,.32)
+        B(-k*.177,-.09,.106,.121,.21,.155,skin,.45,rz=k*18)
         if k==s and prop:
             B(0,-.18,.29,.42,.53,.17,ink,.24)
             B(0,-.18,.39,.35,.42,.05,lemon)
@@ -137,12 +138,14 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
     if style==2:
         B(0,1.32,0,1.52,.43,1.39,coat,.48)
         B(0,1.17,.67,1.54,.13,.74,lemon,.37)
-    blink=.1 if (t+s*.7)%3.23<.105 else 1
+    phase=(t+s*.7)%(3.23+.13*style)
+    blink=min(1,.1+abs(phase-.075)*12)
+    gaze=-s*(.024+.012*sin(t*2.4+style))
     for k in (-1,1):
         x=k*.263
         B(x,.55,.546,.24 if shock else .17,(.32 if shock else .25)*blink,.058,white,.72)
-        B(x-s*.024,.54,.576,.137,.218*blink,.052,ink,.68)
-        if blink==1: B(x-s*.024-.026,.594,.606,.05,.05,.018,white,.86)
+        B(x+gaze,.54,.576,.137,.218*blink,.052,ink,.68)
+        if blink==1: B(x+gaze-.026,.594,.606,.05,.05,.018,white,.86)
         B(x,.765+shock*.06+(.08*k if mood=='doubt' else 0),.55,.25,.058,.059,hair,.39,k*(22 if mood=='angry' else -12))
         B(k*.41,.358,.551,.15,.043,.026,0xef7867,.58)
     m=mouth if active else 0
@@ -152,18 +155,18 @@ def actor(profile,s,t,u,active,mood,action,mouth,prop):
     P()
     P()
 
-def frame(board,cast,place,t,w,h):
+def frame(board,cast,place,t,w,h,stream=False):
     line=next((a for a in board if t<a['end']),board[-1])
     u=max(0,min(1,(t-line['start'])/(line['end']-line['start'])))
     s=line['side']
     shot=line['shot']
-    reaction=u>.81 and shot=='reaction'
+    reaction=t>=line.get('stop',line['end']) and shot=='reaction'
     target=-s if reaction else s
     wide=shot=='wide'
     cam=0 if wide else target*(.92 if shot in ('close','reaction','zoom') else .62)
     distance=(8.35 if wide else 3.56 if shot in ('close','reaction','zoom') else 4.62)
     distance*=max(1,.56*h/w)
-    distance-=u*(.39 if shot=='zoom' else .16)
+    distance-=u*u*(3-2*u)*(.39 if shot=='zoom' else .16)
     if w>h: distance+=.72
     gl.clear(16640)
     gl.identity()
@@ -171,11 +174,14 @@ def frame(board,cast,place,t,w,h):
     gl.rotate(4,1,0,0)
     gl.rotate((-27*s if shot=='shoulder' else 4*sin(t*1.3)),0,1,0)
     gl.move(-cam,-(1.75 if wide else 2.32),0)
-    stage(place,t)
+    if place in ('school','house','hospital','restaurant','mall','bedroom'):
+        gl.static_set(place, stage)
+    else:
+        stage(place,t)
     idx=int((t-line['start'])*50)
     amp=line['mouth']
     for k in [-1,1]:
         active=s==k
         actor(cast[(k+1)//2],k,t,u,active,line['emotion'] if active else ('shock' if reaction else 'doubt'),
               line['action'] if active else 'idle',amp[idx] if 0<=idx<len(amp) else 0,k==-1)
-    return gl.pixels(w,h)
+    return gl.pixels(w,h,stream)

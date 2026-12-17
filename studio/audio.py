@@ -1,5 +1,8 @@
 """Derive edit, facial and caption clocks from the rendered voice samples."""
+from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory
 from pathlib import Path
+import os
 import subprocess as sp
 import wave
 import numpy as np
@@ -16,7 +19,9 @@ def speak(folder,text,profile,mood):
     x=np.frombuffer(data,'<f4')
     voiced=np.flatnonzero(abs(x)>.009)
     if len(voiced)<100: raise ValueError('empty voice')
-    x=x[max(0,voiced[0]-720):voiced[-1]+1300]
+    x=x[max(0,voiced[0]-720):voiced[-1]+2200]
+    x=x.copy()
+    x[-240:]*=np.linspace(1,0,min(len(x),240))
     return np.tanh(x*.14/max(.001,np.sqrt(np.mean(x*x))))*.81
 
 def stamp(t):
@@ -57,17 +62,27 @@ def tone(track,t,f,length,gain,bend=0):
     x=np.arange(len(out))/RATE
     out+=gain*np.sin(2*np.pi*(f*x+bend*x*x))*np.exp(-4*x/length)*np.minimum(1,x*120)
 
-def produce(folder,story,cast,w,h,fps):
+def produce(folder,story,cast,w,h,fps,workers=3):
     lines=story['lines']
-    voices=[]
+    def synthesize(pair):
+        i,text=pair
+        with TemporaryDirectory(dir=folder) as tmp:
+            return speak(Path(tmp),text,cast[i%2],moods[i])
+
+    moods=[]
     board=[]
     for i,text in enumerate(lines):
         mood=('dry' if i==len(lines)-1 else 'shock' if '!' in text else 'doubt' if '?' in text else 'angry' if i%5==1 else 'happy')
-        speech=speak(folder,text,cast[i%2],mood)
-        voices.append(speech)
+        moods.append(mood)
+    cores=len(os.sched_getaffinity(0)) if hasattr(os,"sched_getaffinity") else os.cpu_count() or 1
+    with ThreadPoolExecutor(max_workers=min(workers,cores)) as pool:
+        voices=list(pool.map(synthesize,enumerate(lines)))
+    for i,(text,mood,speech) in enumerate(zip(lines,moods,voices)):
         shot=['wide','medium','close','shoulder','reaction','medium','zoom'][i%7]
+        if i and shot=='medium' and mood=='shock': shot='close'
         if i==len(lines)-1: shot='zoom'
         action=['turn','wave','idle','turn','wave','idle','wave'][i%7]
+        if mood=='doubt' and action=='idle': action='turn'
         if shot=='wide' and i: action='walk'
         if mood=='shock' and shot=='wide': action='jump'
         amp=np.pad(speech,(0,480-len(speech)%480)).reshape(-1,480)
@@ -82,7 +97,7 @@ def produce(folder,story,cast,w,h,fps):
         t=a['end']
     if t>60: raise ValueError('shorten script')
     frames=int(np.ceil(t*fps))
-    audio=np.zeros(round(frames*RATE/fps))
+    audio=np.zeros(round(frames*RATE/fps),dtype=np.float32)
     for i in range(int(t/.375)):
         f=[196,294,392,494,220,330,440,523,175,262,349,440,165,247,330,392][i%16]
         tone(audio,i*.375,f,.37,.022)
