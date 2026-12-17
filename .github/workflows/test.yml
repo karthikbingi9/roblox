@@ -30,3 +30,19 @@ jobs:
           ruff format --check .
           ruff check .
           pip-audit -r requirements.txt -r requirements-voice.txt -r requirements-youtube.txt
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install media runtime
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress
+          if ($LASTEXITCODE) { throw "FFmpeg installation failed" }
+          ./install.ps1
+      - name: Windows graphics, voice and recovery
+        run: .venv/Scripts/python.exe -m unittest discover -s tests -v

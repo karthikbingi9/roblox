@@ -64,7 +64,18 @@ def start(w, h, device):
         raise RuntimeError(bind(sdl, "SDL_GetError", c.c_char_p)())
     name = bind(gl, "glGetString", c.c_char_p, GLint)(0x1F01).decode()
     if device == "gpu" and any(
-        x in name.lower() for x in ("llvmpipe", "softpipe", "software", "gdi generic")
+        x in name.lower()
+        for x in (
+            "llvmpipe",
+            "softpipe",
+            "software",
+            "gdi generic",
+            "swiftshader",
+            "microsoft basic render",
+            "swrast",
+            "lavapipe",
+            "warp",
+        )
     ):
         raise RuntimeError("GPU unavailable: " + name)
     move, scale, vertex, normal, color = [
