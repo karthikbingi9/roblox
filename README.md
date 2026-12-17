@@ -41,3 +41,13 @@ python run.py --config local.json --automation
 This is a working prototype. The two actors share a fixed stage, gesture library and edit grammar. Expect synthetic speech, some clipping and occasional foot sliding. Mouth motion follows energy. Captions use estimated phrase timing. Review every master before release. The 85-point threshold is a technical screening rule. It cannot establish originality or entertainment value. Uploads require separate setup and approval.
 
 See the [operator guide](docs/guide.md), [reference audit](docs/audit.md), [skills](skills/) and [tests](tests/test_studio.py). MIT licensed. Unaffiliated with Roblox.
+
+## Recovery and resource controls
+
+Start with [the upgrade report](docs/FINAL_REPORT.md) and [measurements](docs/BENCHMARKS.md).
+Run `python run.py --generate --profile low` for a single speech worker and one x264 thread.
+Balanced uses four x264 threads. Performance permits up to eight. Quality uses x264 medium at CRF 15.
+Preview uses 360 × 640 at 15 fps. All other profiles retain the configured dimensions and frame rate.
+Use `--device cpu` on Linux for Mesa software rendering. GPU mode still uses CPU encoding.
+
+Check [the operator guide](docs/guide.md) before restarting automation or enabling uploads.
