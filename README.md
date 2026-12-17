@@ -51,3 +51,9 @@ Preview uses 360 × 640 at 15 fps. All other profiles retain the configured dime
 Use `--device cpu` on Linux for Mesa software rendering. GPU mode still uses CPU encoding.
 
 Check [the operator guide](docs/guide.md) before restarting automation or enabling uploads.
+
+## Antigravity daily generation
+
+Open this checkout in Antigravity App. Run `py -3.12 antigravity_setup.py` on Windows or `python3 antigravity_setup.py` on Linux. The setup uses the existing virtual environment or runs the platform installer. It checks the media tools, installs local skills and prints an /automation request. Paste it into the project conversation, run the permissions test, review the grants and enable the automation. The test may produce one extra episode. Use the same local checkout, keep the host awake and disable other schedulers. Pause in Automations to stop.
+
+The requested cron is `CRON_TZ=Asia/Kolkata 0 2,5,7 * * *`. Antigravity writes one original script per trigger. It uses the agent account and may consume its quota. Local rendering requires no Ollama model in this mode. Generation never authorizes publishing. The separate YouTube slot defaults remain unchanged.
