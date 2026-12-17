@@ -1,0 +1,7 @@
+{
+ "width":1080, "height":1920, "fps":30, "device":"auto",
+ "retries":2, "interval":3600, "maxSeconds":1800, "reserveMB":512,
+ "model":null, "candidates":3, "minimum":85,
+ "publish":false, "timezone":"Asia/Kolkata", "slots":["05:00","07:00","09:00"],
+ "channel":null, "madeForKids":null, "synthetic":null
+}
